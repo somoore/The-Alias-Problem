@@ -1,8 +1,9 @@
-\documentclass[11pt]{article}
+\documentclass[12pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,booktabs,tikz,fancyhdr}
-\usepackage[paperwidth=174mm,paperheight=245mm,top=19mm,bottom=19mm,left=17mm,right=17mm,headheight=22pt,headsep=11pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,booktabs,charter,xcolor,fancyhdr,microtype}
+\usepackage[paperwidth=174mm,paperheight=288mm,top=19mm,bottom=18mm,left=13.5mm,right=13.5mm,headheight=25pt,headsep=12pt,footskip=27pt]{geometry}
 \usepackage{hyperref}
+\ifdefined\pdfmapfile\pdfmapfile{=charter.map}\fi
 \definecolor{ink}{HTML}{142F43}
 \definecolor{lagoon}{HTML}{00776C}
 \definecolor{muted}{HTML}{496476}
@@ -16,24 +17,30 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .6pt\hfill}}
 \fancyfoot[L]{\sffamily\small\color{muted}Scott Moore\quad / \quad Working paper\quad / \quad 23 December 2026}
 \fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
-\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
-\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\linespread{1.075}\selectfont
+\setlength{\abovedisplayskip}{9pt}
+\setlength{\belowdisplayskip}{9pt}
+\setlength{\abovedisplayshortskip}{7pt}
+\setlength{\belowdisplayshortskip}{9pt}
+\setlength{\jot}{6pt}
 \renewcommand{\arraystretch}{1.23}
 \setlength{\emergencystretch}{2em}\lefthyphenmin=3\righthyphenmin=3
 \raggedbottom
-\linespread{1.01}\selectfont
 \newcommand{\sect}[3]{\clearpage\pdfbookmark[1]{#2}{#1}\noindent{\sffamily\bfseries\color{lagoon}\small #1\quad / \quad #3}\par\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{22}{24}\selectfont #2\par}\vspace{4pt}}
-\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{ink}#1\par}\nopagebreak}
+\newcommand{\sub}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nopagebreak\vspace{-3pt}}
 \newcommand{\tagg}[1]{{\sffamily\bfseries\color{lagoon}#1}\enspace}
 \newcommand{\note}[2]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\tagg{#1}#2}}\par\endgroup}
-\newcommand{\qed}{\hfill{\color{lagoon}$\square$}}
+\newcommand{\qed}{\unskip\nobreak\hfill{\color{lagoon}$\square$}}
 \newcommand{\sm}[1]{{\small\color{muted}#1\par}}
 \newcommand{\lead}[1]{{\large\color{muted}#1\par}}
 \newcommand{\code}[1]{\texttt{\small #1}}
 
 \newcommand{\obs}{\mathcal R}
 \newcommand{\cand}{\mathcal C}
-\newcommand{\lean}[1]{\sm{\sffamily Lean\quad\texttt{#1}}}
+\newcommand{\colhead}[1]{{\sffamily\bfseries\small\color{ink}#1}}
+\newcommand{\lean}[1]{\sm{\sffamily\textbf{Lean}\quad\texttt{#1}}}
 \begin{document}
 \color{ink}
 \pdfbookmark[1]{The Alias Problem}{start}
@@ -54,7 +61,7 @@ The broker sees the caller and its slot. The reviewer sees a report number.
 \begin{center}
 \begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Report & Possible callers & Extra bit if order survives\\
+\colhead{Report} & \colhead{Possible callers} & \colhead{Extra bit if order survives}\\
 \midrule
 11 & Ash or Bea & 0 for Ash, 1 for Bea\\
 12 & Bea or Cy & 0 for Bea, 1 for Cy\\
@@ -65,14 +72,20 @@ Report & Possible callers & Extra bit if order survives\\
 If the pair changes after dispatch, the broker has already committed to a bit. Section 2 shows how this can defeat every one-bit rule.
 
 \sub{What is measured}
-Two histories are aliases if they can yield the same report with different callers. I count extra bits in a fixed-length receipt for one request. The broker must already know the caller and bind the receipt to that request. The count excludes the roster, authentication, integrity and delivery.
+Two histories are aliases if they can yield the same report with different callers.
+
+I count extra bits in a fixed-length receipt for one request. The broker must already know the caller and bind the receipt to that request. The count excludes the roster, authentication, integrity and delivery.
 
 \sm{Here an agent ID names a distinct running instance known to the broker. An account, model name or permitted role can be shared by several instances.}
 
 \sect{01}{The same names, different costs}{MAIN RESULT}
-Let $A$ have $n\ge 2$ agents. A history $h=((u,v),s)$ has distinct agents $u,v$ and slot $s\in\{0,1\}$. The sender $a(h)$ is $u$ in slot zero and $v$ in slot one. All ordered pairs and both slots are possible. A broker sees $h$ and emits a deterministic symbol $f(h)$ before learning which report $z$ will survive.
+Let $A$ have $n\ge 2$ agents. A history \mbox{$h=((u,v),s)$} has distinct agents $u,v$ and slot $s\in\{0,1\}$. The sender $a(h)$ is $u$ in slot zero and $v$ in slot one. All ordered pairs and both slots are possible. A broker sees $h$ and emits a deterministic symbol $f(h)$ before learning which report $z$ will survive.
 
-Write $\obs(h)$ for the allowed reports. The report alone gives the candidate set $\cand(z)=\{a(h):z\in\obs(h)\}$. Identification requires
+Write $\obs(h)$ for the allowed reports. The report alone gives the candidate set
+\[
+ \cand(z)=\{a(h):z\in\obs(h)\}.
+\]
+Identification requires
 \[
  z\in\obs(h)\cap\obs(k),\quad f(h)=f(k)
  \quad\Longrightarrow\quad a(h)=a(k).
@@ -97,7 +110,7 @@ In the three-agent example, the six original broker inputs each emit their own r
 \begin{center}
 \begin{tabular*}{.79\linewidth}{@{\extracolsep{\fill}}ll@{}}
 \toprule
-Caller in slot zero & Possible reports\\
+\colhead{Caller in slot zero} & \colhead{Possible reports}\\
 \midrule
 Ash & 11, 13\\
 Bea & 11, 12\\
@@ -139,7 +152,7 @@ A consistent assignment gives a valid code by substitution. On the multigraph of
 
 If a broker can use opposite orders for the same pair and the reviewer cannot distinguish the order, the raw slot fails. In this isolated example, flipping the convention for one order restores identification. The executable solver works on inputs directly, so it also handles missing local edges.
 
-\lean{coloring, orientations.} The closed-walk interpretation is a paper corollary. The verified solver uses elimination.
+\lean{coloring, orientations.} \sm{The closed-walk interpretation is a paper corollary. The verified solver uses elimination.}
 
 \sect{04}{From rows to a checked receipt}{IMPLEMENTATION}
 A row gives two distinct agent IDs, the actual slot and one or more report fields. A fixed value constrains a field. A star allows any natural number. Each row describes one allowed pattern and repeated inputs describe a union of possibilities. Dependencies between fields must be encoded explicitly. Treating two correlated readings as independent wildcards can add impossible reports.
@@ -150,7 +163,9 @@ A row gives two distinct agent IDs, the actual slot and one or more report field
 \[
                  g(v)=F(p_v)\oplus d_v
 \]
-for arbitrary Boolean $F$. Initially each vertex names itself and every phase is zero. For an edge inside a component, equal phases are impossible and unequal phases require no change. Between components, the edge fixes the XOR of their two free bits. Substitute one name in terms of the other throughout its component. Every solution admits this substitution and every resulting assignment satisfies the new edge. Induction proves both directions. Setting every remaining free bit to zero recovers one solution.
+for arbitrary Boolean $F$. Initially each vertex names itself and every phase is zero.
+
+For an edge inside a component, equal phases are impossible and unequal phases require no change. Between components, the edge fixes the XOR of their two free bits. Substitute one name in terms of the other throughout its component. Every solution admits this substitution and every resulting assignment satisfies the new edge. Induction proves both directions. Setting every remaining free bit to zero recovers one solution.
 
 \tagg{Bounds}With constant-time field access and ID comparisons, $m$ rows of $k$ fields take $O(m^2 k)$ comparisons to generate pairs. The solver stores the edges. Its functional table chains at most $v-1$ successful joins for $v$ inputs, so the constraint phase uses $O((e+v)v)$ elementary operations for $e$ listed edges. A queue-based two-coloring could use $O(e+v)$ after graph construction.
 
@@ -164,7 +179,7 @@ I give Ash permission to read a file for a support case. A scheduled job gives A
 \begin{center}
 \begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}llll@{}}
 \toprule
-History & Dispatcher & Grant actually used & Visible record\\
+\colhead{History} & \colhead{Dispatcher} & \colhead{Grant actually used} & \colhead{Visible record}\\
 \midrule
 $h$ & Ash & Support case & Ash, read, noon\\
 $k$ & Ash & Scheduled job & Ash, read, noon\\
@@ -199,14 +214,14 @@ Run \code{make verify} to check the bit bounds, the hidden grant example and the
 
 \sub{References}
 
-{\footnotesize\setlength{\parskip}{2pt}
-[1]  H. S. Witsenhausen (1976). \href{https://ieeexplore.ieee.org/document/1055607/}{The zero-error side information problem and chromatic numbers (Corresp.)}. IEEE Trans. Information Theory 22(5), 592--593.\par
-[2] F. Harary (1953--54). \href{https://doi.org/10.1307/mmj/1028989917}{On the notion of balance of a signed graph}. Michigan Mathematical Journal 2, 143--146.\par
-[3] A. Mishra and K. Sharad (2026). \href{https://arxiv.org/abs/2606.09692}{Observability for Delegated Execution in Agentic AI Systems}. Preprint, arXiv 2606.09692.\par
-[4] Z. Geradts (2026). \href{https://arxiv.org/abs/2612.35142}{When Agent Records Cannot Identify an Origin: Observational Equivalence, Evidence Dependency and Evaluative Reporting in Multi-Agent Incident Forensics}. Preprint, arXiv 2612.35142.\par
-[5] N. Charpenay, M. Le Treust and A. Roumy (2024). \href{https://doi.org/10.3390/e26040338}{Side Information Design in Zero-Error Coding for Computing}. Entropy 26(4), 338.\par
+{\footnotesize\setlength{\parskip}{5pt}\raggedright
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[1]}H. S. Witsenhausen (1976). \href{https://ieeexplore.ieee.org/document/1055607/}{The zero-error side information problem and chromatic numbers (Corresp.)}. IEEE Trans. Information Theory 22(5), 592--593.\par
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[2]}F. Harary (1953--54). \href{https://doi.org/10.1307/mmj/1028989917}{On the notion of balance of a signed graph}. Michigan Mathematical Journal 2, 143--146.\par
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[3]}A. Mishra and K. Sharad (2026). \href{https://arxiv.org/abs/2606.09692}{Observability for Delegated Execution in Agentic AI Systems}. Preprint, arXiv 2606.09692.\par
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[4]}Z. Geradts (2026). \href{https://arxiv.org/abs/2612.35142}{When Agent Records Cannot Identify an Origin: Observational Equivalence, Evidence Dependency and Evaluative Reporting in Multi-Agent Incident Forensics}. Preprint, arXiv 2612.35142.\par
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[5]}N. Charpenay, M. Le Treust and A. Roumy (2024). \href{https://doi.org/10.3390/e26040338}{Side Information Design in Zero-Error Coding for Computing}. Entropy 26(4), 338.\par
 
-[6] J. Bri\"et et al. (2015). \href{https://doi.org/10.4230/LIPIcs.TQC.2015.206}{Round Elimination in Exact Communication Complexity}. TQC, 206--225.\par
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[6]}J. Bri\"et et al. (2015). \href{https://doi.org/10.4230/LIPIcs.TQC.2015.206}{Round Elimination in Exact Communication Complexity}. TQC, 206--225.\par
 }
 
 \end{document}
