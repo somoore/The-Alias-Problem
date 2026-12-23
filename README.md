@@ -1,4 +1,4 @@
-# The Alias Problem
+![The Alias Problem](assets/banner.webp)
 
 If two agents use my credentials to call the same tool, what would I have to log to prove which one made the call?
 
