@@ -1,0 +1,44 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          version=$(cut -d: -f2 lean-toolchain)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          archive="lean-${version#v}-linux.tar.zst"
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/$version/$archive" -o "$RUNNER_TEMP/$archive"
+          tar --zstd -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/${archive%.tar.zst}/bin" >> "$GITHUB_PATH"
+      - run: make verify
+      - name: Report
+        if: always()
+        run: |
+          if test -f verification.txt; then
+            sed 's/^/    /' verification.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
+  publish:
+    needs: verify
+    if: github.repository == 'somoore/The-Alias-Problem' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Publish verified research preview v0.1.0'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Release verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 paper.pdf --target "$GITHUB_SHA" --prerelease \
+            --title 'The Alias Problem · Research preview 0.1.0' \
+            --notes "Run make verify with Lean 4.19.0, Python 3.10+ and Make. See [proof scope](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/RESEARCH.md) for the distinction between formal results and paper arguments."

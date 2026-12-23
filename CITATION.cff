@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the research preview when referring to the results and the software version when using the Lean implementation."
 title: "The Alias Problem"
 type: software
+license: MIT
 authors:
   - family-names: Moore
     given-names: Scott

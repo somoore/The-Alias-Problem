@@ -2,20 +2,20 @@
 
 **Two AI agents share a credential. Which one called the tool, and whose authority did it use?**
 
-My background in automated reasoning and formal verification at AWS got me thinking about what we can actually prove from an agent's records.
+My work in automated reasoning and formal verification at AWS left me with a question about agent logs. What could I prove to someone who wasn’t there?
 
-Two systems can agree on the two possible callers in every report. If the broker and reviewer share the same ordered pair, one trusted bit settles who called. If that pair can change after dispatch, the broker may need enough bits to name any agent in the system.
+Imagine two reports that both name Ash and Birch. If the broker and reviewer agree on their order, one trusted bit identifies the caller. If the roster can change freely after dispatch, the broker may have to write down a full agent ID. Even then, the grant can remain ambiguous.
 
-The [research preview](paper.md) shows why identifying the caller can still leave the grant in doubt. It also asks which evidence to keep and how many replays it takes to find a change in attribution.
+[Read the paper on mobile](paper.md) · [Download the PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper.pdf) · [Research contributions and proof index](RESEARCH.md)
 
-[Download PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper.pdf) · [Cite this work](CITATION.cff) · [Run the checks](checks.py)
-
-Lean proofs for [identity](Alias.lean), [hardness reduction](Anchor.lean), [selection](Sweep.lean) and [replay](Replay.lean)
-
-Try the three examples with Lean 4.19.0.
+With [elan](https://github.com/leanprover/elan), Make and Python 3.10+ installed, run this from the repository root.
 
 ```sh
-lean --run Alias.lean
+make verify
 ```
 
-I’d love to hear where the assumptions break in your setup.
+The first run downloads Lean 4.19.0 through elan. The report in `verification.txt` covers the proofs, their axioms, three receipt examples and the finite experiments.
+
+I’d love to see a [counterexample](https://github.com/somoore/The-Alias-Problem/issues) or an earlier result I missed.
+
+[Citation](CITATION.cff) · [MIT license](LICENSE) © 2026 Scott Moore

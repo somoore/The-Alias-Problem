@@ -1,0 +1,8 @@
+{
+  "title": "The Alias Problem",
+  "creators": [{"name": "Moore, Scott"}],
+  "description": "Research software and companion paper on AI agent identity under delegated authority. Includes Lean proofs, finite experiments and a theorem index covering receipt design, robust selection and replay complexity.",
+  "upload_type": "software",
+  "license": "MIT",
+  "keywords": ["agent identity", "delegated authority", "formal verification", "Lean 4", "robust selection"]
+}

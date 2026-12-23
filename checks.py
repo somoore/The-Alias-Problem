@@ -72,6 +72,7 @@ def check_normalized():
                     require((best <= limit) == expected, v, q, b, best, limit)
                     cases += 1
                     yes += expected
+    require(cases == 22560, cases)
     print(f"Normalized anchor: {cases} cases, {yes} yes, {tested} containment tests")
 
 
@@ -147,6 +148,7 @@ def check_selection():
         totals = Counter()
         for v, q, b in selection_inputs():
             check_plans(build, v, q, b, totals)
+        require(totals["cases"] == 2774, build.__name__, totals)
         print(build.__name__, dict(totals))
 
 
@@ -241,6 +243,7 @@ def sweep_checks():
                 if actual != expected:
                     raise AssertionError((items, p, a, expected, actual))
                 cases += 1
+    require(cases == 29162, cases)
     print(f"Fixed-size sweep matched exhaustive selection on {cases:,} cases.")
 
 
@@ -296,6 +299,7 @@ def replay_checks():
                     raise AssertionError((costs, starts, budget, row, predicted, actual))
                 cases += 1
             minimax.cache_clear()
+    require(cases == 34749, cases)
     print(f"Replay minimax matched on {cases:,} partial transcripts.")
 
 
