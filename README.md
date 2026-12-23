@@ -1,19 +1,40 @@
-![The Alias Problem](assets/banner.webp)
+<p align="center">
+  <img src="assets/banner.webp" width="640" alt="The Alias Problem">
+</p>
 
-The log says I read a file. Two agents use my account. Which running instance sent the request? That’s what I mean by **agent identity**.
+## Which agent read the file?
 
-A trusted broker knows the caller. Any ordered pair of $n\ge 2$ agents can be on duty, and either one can call. How many extra bits must the broker bind to the request?
+The audit log says I did. Two agents were using my account.
+
+An SLM or LLM can rank guesses. An SMT solver can show that both agents fit the log. I want to know **what evidence would tell them apart**.
+
+### Minimum receipt size
+
+Any ordered pair of $n\ge 2$ agents can be on duty, and either agent can call. A trusted broker knows the caller and binds a fixed-length receipt to the request.
 
 ```math
 b_{\mathrm{shared}}=1,\qquad b_{\mathrm{drift}}=\lceil\log_2 n\rceil
 ```
 
-If both sides keep the ordered pair, log the slot. If the reviewer can see any pair containing the caller, log the caller’s index in the full list.
+If I see the same ordered pair as the broker, **one bit** identifies the caller’s slot.
 
-An SLM or LLM can rank guesses. An SMT solver can expose ambiguity. I want to know what evidence would settle it.
+If my log can show any pair containing the caller, I need **ten bits** for 1,024 agents.
 
-[Agent identity](paper/paper.md) · [Robust selection](paper/selection.md) · [Investigation replay](paper/replay.md)
+## Working papers
 
-[Proof index](RESEARCH.md) · [`make verify`](RESEARCH.md#reproduction) · [Cite](CITATION.cff) · [MIT](LICENSE)
+[Agent identity under delegated authority](paper/paper.md)
 
-Scott Moore · Security researcher · Working papers awaiting peer review
+[Robust selection under reciprocal cardinality budgets](paper/selection.md)
+
+[Exact query complexity of investigation replay](paper/replay.md)
+
+## Verification
+
+Run [`make verify`](RESEARCH.md#reproduction) to check the Lean proofs and reproduce the experiments.
+
+[Proof index](RESEARCH.md#theorem-to-proof-index) · [Citation](CITATION.cff) · [MIT license](LICENSE)
+
+---
+
+Scott Moore · Security researcher<br>
+Working papers awaiting peer review
