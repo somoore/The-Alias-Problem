@@ -18,6 +18,8 @@ Lhomme et al. give the [model on page 3](https://pagesperso.ls2n.fr/~gurevsky-e/
 
 ## Earlier results
 
+For arbitrary weights, Observation 4 of the preprint reports $`\Sigma_2^p`$-hardness for the single family and NP-hardness for the coupled family. The journal reports $`\Sigma_2^p`$-hardness for both, even with $`c_i\in\{0,c\}`$. With reciprocal charges, a sorted prefix suffices to check either plan. I prove NP-completeness of the two threshold problems without imposing that restriction on $`c_i`$.
+
 | Source | Relation to this paper |
 | --- | --- |
 | [Lhomme et al., Observations 4–5](https://doi.org/10.1016/j.tcs.2026.116269) | Arbitrary support weights permit $`w_i=d_i`$. Reciprocal **volume** gives a unit charge at the full endpoint. Neither substitution establishes reciprocal **support** hardness. |
@@ -28,7 +30,7 @@ Lhomme et al. give the [model on page 3](https://pagesperso.ls2n.fr/~gurevsky-e/
 | [Goerigk, Henke and Wulf](https://arxiv.org/pdf/2602.16465#page=4) | They cite the single-stage formulation, then classify two-stage models. The second choice can depend on the realized costs. |
 | [Shao](https://arxiv.org/abs/2608.08861) | Reuses calculations across thresholds for multiple-choice knapsack relaxations. I maintain an exact top-$`p`$ set for unit-charge selection. |
 
-For the sweep I compare against the **journal** Theorem 1, which includes the sorting cost and a quadratic alternative. The preprint gives a different bound. The improvement in order holds when $`p^2/\log n`$ tends to infinity. For fixed $`p`$ the displayed bounds have the same order.
+For single Any-Car $`(p)`$, [Theorem 1 in the preprint](https://arxiv.org/pdf/2511.01416#page=6) states $`O(np^2)`$. Including sorting and a quadratic alternative, the [journal theorem](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=5) gives $`O(\min\{np^2+n\log n,n^2\})`$. My sweep uses $`O(n\log n)`$ operations under the unit-cost assumptions of Section 7. It improves the order of the journal bound when $`p^2/\log n`$ tends to infinity. For fixed $`p`$ the journal bound and mine agree in order.
 
 Theorem 8 of [Goerigk and Lendl](https://doi.org/10.5802/ojmo.5) gives a related selection algorithm. Its two-sort special case uses a regional volume budget and a single mode per item. Here each item has a fixed and an uncertain mode, and the budget counts positive increases.
 

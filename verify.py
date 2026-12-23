@@ -37,7 +37,7 @@ def audit(path, baseline):
         lines.append(line)
     if stack or not names or len(names) != len(re.findall(r"\btheorem\s+", source)):
         raise ValueError(f"Review declaration coverage in {path}")
-    # Recheck each proof against its fully applied type from Lean 4.19.0.
+    # Check the current proof against its fully applied type recorded at v0.1.0.
     # This catches a change to a statement even when the new proof compiles.
     for name in sorted(names):
         if name not in baseline:
@@ -73,12 +73,16 @@ def project_audit():
                 fingerprint.update(line)
     stamp = Path(".lake/proof-cache")
     key = fingerprint.hexdigest()
-    if not stamp.exists() or stamp.read_text() != key:
+    if os.getenv("USE_MATHLIB_CACHE") == "0":
+        # Lake still builds all prerequisites, including any missing Mathlib modules.
+        os.environ["MATHLIB_NO_CACHE_ON_UPDATE"] = "1"
+        yield "Building from pinned sources and local artifacts without fetching the Mathlib cache"
+    elif not stamp.exists() or stamp.read_text() != key:
         yield "Preparing pinned Lean dependencies (first build may take several minutes)"
         run("lake", "exe", "cache", "get", *(src.stem for src in modules))
         stamp.write_text(key)
     yield "Building all proofs and checking axiom dependencies"
-    run("lake", "build", "Selection")
+    run("lake", "build", "AliasProblem")
     result = run("lake", "env", "lean", "-DwarningAsError=true", "verification/Audit.lean")
     counts = dict(re.findall(r"^checked (\w+) (\d+)$", result, re.M))
     sources = {str(path.relative_to("proofs").with_suffix("")) for path in Path("proofs").rglob("*.lean")}

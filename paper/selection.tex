@@ -13,7 +13,7 @@
 \hypersetup{colorlinks=true,urlcolor=lagoon,linkcolor=lagoon,pdftitle={Robust Selection Under Reciprocal Cardinality Budgets. Two decision problems and a unit-charge algorithm},pdfauthor={Scott Moore},pdfsubject={Two decision problems and a unit-charge algorithm}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\bfseries\small\color{ink}ROBUST SELECTION}
-\fancyhead[R]{\sffamily\small\color{muted}OPTIMIZATION\quad / \quad 0.1.3}
+\fancyhead[R]{\sffamily\small\color{muted}OPTIMIZATION\quad / \quad 0.1.4}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .6pt\hfill}}
 \fancyfoot[L]{\sffamily\small\color{muted}Scott Moore\quad / \quad Working paper\quad / \quad 23 December 2026}
 \fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
@@ -48,7 +48,7 @@
 {\sffamily\fontsize{14}{17}\selectfont\color{muted}Two decision problems and a unit-charge algorithm\par}
 \vspace{4pt}
 
-\note{Abstract}{I study two robust selection problems. Before costs increase, select $p$ items in either of two modes, or select $p$ per mode with a minimum overlap. Any positive increase on item $i$ costs the adversary $1/d_i$, where $d_i>0$ is the largest allowed increase. Sorting suffices to check a plan. Deciding whether some plan meets a cost limit is NP-complete in both models, even at budget one. The result persists for nearly equal dyadic deviations. When each increase costs one unit instead, I solve the first problem in $O(n\log n)$ comparisons and exact arithmetic operations.}
+\note{Abstract}{I study two robust selection problems. Before costs increase, select $p$ items in either of two modes, or select $p$ per mode with a minimum overlap. Any positive increase on item $i$ costs the adversary $1/d_i$, where $d_i>0$ is the largest allowed increase. Sorting suffices to check a plan. Deciding whether some plan meets a cost limit is NP-complete in both models, even at budget one. The result persists for nearly equal dyadic deviations. For unit charges, a two-heap sweep solves the first problem in $O(n\log n)$ operations in a streaming model with unit-cost exact arithmetic and indexing.}
 
 \sm{\textbf{Keywords}\quad Robust selection, budgeted uncertainty, NP-completeness, sweep~algorithms}
 
@@ -161,7 +161,7 @@ Its distance from $p^2+S/U$ is less than $1/(8U)$, so precisely $S=B$ passes. In
 
 Now charge one unit per positive increase in the single family. Put $a=\lfloor\Gamma\rfloor$. The adversary can fully increase up to $a$ uncertain items. This covers continuous cardinality and the discrete endpoint model for $d_i>0$. Charging a zero deviation just because $\delta_i=d_i=0$ would consume budget.
 
-\note{Theorem 2}{For this version of Any-Car $(p)$, one can return an optimal plan in $O(n\log n)$ comparisons and arithmetic operations with $O(n)$ extra space. The bound assumes exact ordered arithmetic.}
+\note{Theorem 2}{For this version of Any-Car $(p)$, the sweep returns an optimal plan and a worst attack. In the streaming model of Section 7 it uses $O(n\log n)$ operations and $O(n)$ live records. Exact arithmetic, comparisons and indexed access each cost one unit.}
 
 \sub{From cost to score}
 Choose $H\ge\max_i\{C_i,c_i+d_i\}$. Set $s_i=H-C_i$, $f_i=H-c_i$, $g_i=H-c_i-d_i$. An item's fixed score is $s_i$. Its uncertain score falls from $f_i$ to $g_i$. For every attack the score plus cost is $pH$, so optimal worst cost equals $pH-V_p$, where $V_p$ is the maximum guaranteed score.
@@ -197,7 +197,7 @@ Each entrant beats the weakest selected flat and dominates all rejected rises. T
 
 An entrant cannot leave until it becomes flat. It can never rise again. This gives at most $n$ swaps and $2n$ switches.
 
-The heaps start with at most $n$ entries. A switch adds at most one, a swap removes two, and each stale entry is removed once. One final check per batch suffices. The sorts and $O(n)$ heap operations cost $O(n\log n)$ time and $O(n)$ space.
+The heaps start with at most $n$ entries. A switch adds at most one, a swap removes two, and each stale entry is removed once. One final check per batch suffices. Each heap operation takes $O(\log n)$ comparisons. Including the sorts, the streaming sweep uses $O(n\log n)$ operations and $O(n)$ live records.
 
 Save only the best time. Sort the scores there, take the top $p$ and choose fixed at ties. Optimizing the threshold for this plan can only improve its score, already $V_p$. For the full triple in [1, Section~2], sort the selected uncertain deviations. Fully increase the largest $a$ (or all if fewer) and set every other increase to zero.\qed
 
@@ -205,7 +205,7 @@ Save only the best time. Sort the scores there, take the top $p$ and choose fixe
 
 \sect{06}{Comparison with earlier work}{PRIORITY}
 
-\tagg{Published questions}The preprint [1, p. 12] and journal article [1, p. 9] list both reciprocal cases as open. Observation 4 allows arbitrary weights and sets $w_i=d_i$ in a hardness transfer. That substitution does not give $w_i=1/d_i$.
+\tagg{Published questions}The journal [1, p. 9] and preprint [10, p. 12] leave both reciprocal cases open. For arbitrary weights, Observation 4 in [1] reports $\Sigma_2^p$-hardness for both families. Its transfer uses $w_i=d_i$. With $w_i=1/d_i$, larger losses are cheaper to activate. Sorting now verifies a plan in polynomial time. The anchor reduction makes both threshold problems NP-complete.
 
 \tagg{Closest reduction}Goerigk and Khosravi [4, Theorem 1] already force equality with a budget $V-1$ and a cost cap $V$. Their constraint requires an item to survive. Here the anchor encodes both inequalities in one worst-case cost, with loss tied to inverse charge and a prescribed selection size. The unit gap itself is an existing idea.
 
@@ -213,11 +213,11 @@ Save only the best time. Sort the scores there, take the top $p$ and choose fixe
 
 \tagg{Algorithmic comparison}Bertsimas and Sim [3, Theorem 3] reduce robust optimization to nominal solves. Lee and Kwon [7] reduce their number.
 
-I keep the best $p$ items between thresholds and bound the number of exchanges over the entire scan. For Any-Car $(p)$, [1, Theorem 1] gives
+I keep the best $p$ items between thresholds and bound the number of exchanges over the entire scan. For single Any-Car $(p)$, Theorem 1 of the preprint [10, p. 6] states $O(np^2)$. Including sorting and a quadratic alternative, the journal version [1, Theorem 1, p. 5] gives
 \[
  O(\min\{np^2+n\log n,n^2\}).
 \]
-Theorem 2 improves that upper bound if $p^2/\log n\to\infty$. For fixed $p$ the bounds agree in order. The comparison counts exact arithmetic operations.
+I compare Theorem 2 with the journal bound, counting exact arithmetic operations and comparisons. The sweep improves the order when $p^2/\log n\to\infty$. For fixed $p$ both bounds are $O(n\log n)$.
 
 For single W-Dis-Vol, a full increase costs $w_i d_i=1$ when $w_i=1/d_i$ [1, Observation 5]. The sweep applies there too. It gives no such bound for the coupled problem or for reciprocal support charges.
 
@@ -225,13 +225,13 @@ For single W-Dis-Vol, a full increase costs $w_i d_i=1$ when $w_i=1/d_i$ [1, Obs
 
 \sect{07}{Verification and limits}{BOUNDARY CASES}
 
-\tagg{Budget equality}For SUBSET SUM with values $(2,2)$ and target $1$, padding gives $(3,3,1,1)$ and $B=3$. The no-instance becomes a yes-instance if a support must cost strictly less than one after scaling. That excludes the two ones plus the anchor. Discrete normalized volume also flips the answer.
+\tagg{Budget equality}Padding $(2,2)$ with target $1$ gives $(3,3,1,1)$ and $B=3$. A strict budget after scaling excludes the two ones plus the anchor, changing no to yes. Discrete normalized volume also flips the answer.
 
 \tagg{Rounding}For the singleton and target $2^{60}$, rounding the dyadic deviations to $p=1$ changes yes to no.
 
-\tagg{Formal scope}Lean 4.37.1 checks both NP-completeness proofs. \code{Optimum.lean} connects the threshold to the attained minimum. I use CSLib Frontier's binary SUBSET SUM [9].
+\tagg{Formal scope}Lean 4.37.1 checks both reductions from binary SUBSET SUM [9], NP membership and the link to the attained minimum.
 
-\code{SweepResult.lean} checks the heap algorithm, including ties and the worst attack. The streaming model counts at most $16n$ heap operations, including four sorts. It assumes constant-time arithmetic and indexing. The bound excludes the proof log, bit costs and Python runtime.
+Lean proves optimality over the reals and bounds swaps, pushes, pops and comparisons per operation. For this noncomputable model, \code{heap\_bounds} gives at most $16n$ heap operations including four sorts. The formulas \code{Budget.work} and \code{Budget.space} charge a streaming sweep that keeps the best time. They exclude the full log, bit costs and Python runtime.
 
 \sm{Run \code{make verify} at the \href{https://github.com/somoore/The-Alias-Problem}{repository root}. Tests include 1,400 checks of the full triple, 4,000 comparisons with a dynamic program and 99 tight examples.}
 
@@ -241,7 +241,7 @@ For single W-Dis-Vol, a full increase costs $w_i d_i=1$ when $w_i=1/d_i$ [1, Obs
 
 {\footnotesize\setlength{\parskip}{5pt}\raggedright
 
-\hangindent=1.8em\noindent\makebox[1.8em][l]{[1]}A. Lhomme et al. (2026). \href{https://doi.org/10.1016/j.tcs.2026.116269}{Robust single-stage selection problems with budgeted uncertainty}. Theor. Comput. Sci. 1087, 116269. \href{https://arxiv.org/abs/2511.01416}{Preprint}.\par
+\hangindent=1.8em\noindent\makebox[1.8em][l]{[1]}A. Lhomme et al. (2026). \href{https://doi.org/10.1016/j.tcs.2026.116269}{Robust single-stage selection problems with budgeted uncertainty}. Theor. Comput. Sci. 1087, 116269.\par
 
 \hangindent=1.8em\noindent\makebox[1.8em][l]{[2]}M. R. Garey and D. S. Johnson (1979). \emph{Computers and Intractability}. W. H. Freeman, p. 223, SP13.\par
 
@@ -258,6 +258,8 @@ For single W-Dis-Vol, a full increase costs $w_i d_i=1$ when $w_i=1/d_i$ [1, Obs
 \hangindent=1.8em\noindent\makebox[1.8em][l]{[8]}M. Goerigk, D. Henke and L. Wulf (2026). \href{https://arxiv.org/abs/2602.16465}{The Complexity Landscape of Two-Stage Robust Selection Problems with Budgeted Uncertainty}. Preprint, arXiv 2602.16465.\par
 
 \hangindent=1.8em\noindent\makebox[1.8em][l]{[9]}CSLib Frontier. \href{https://github.com/cslib-community/cslib-frontier/blob/061333a4d0af8cc65a1521ac3e6fb79d9cd52e3b/CslibFrontier/Computability/Complexity/Problems/SubsetSum.lean}{Binary SUBSET SUM}. Lean source, commit 061333a4d0af.\par
+
+\hangindent=2.25em\noindent\makebox[2.25em][l]{[10]}A. Lhomme et al. (2025). \href{https://arxiv.org/abs/2511.01416}{Robust single-stage selection problems with budgeted interval uncertainty}. Preprint, arXiv 2511.01416v1.\par
 
 }
 

@@ -135,7 +135,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "selection",
+  "name": "alias_problem",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }

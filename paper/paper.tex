@@ -13,7 +13,7 @@
 \hypersetup{colorlinks=true,urlcolor=lagoon,linkcolor=lagoon,pdftitle={The Alias Problem. AI agent identity under delegated authority},pdfauthor={Scott Moore},pdfsubject={AI agent identity under delegated authority}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\bfseries\small\color{ink}THE ALIAS PROBLEM}
-\fancyhead[R]{\sffamily\small\color{muted}AGENT IDENTITY\quad / \quad 0.2.1}
+\fancyhead[R]{\sffamily\small\color{muted}AGENT IDENTITY\quad / \quad 0.2.2}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .6pt\hfill}}
 \fancyfoot[L]{\sffamily\small\color{muted}Scott Moore\quad / \quad Working paper\quad / \quad 23 December 2026}
 \fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
@@ -51,7 +51,7 @@
 
 The audit log says I read a file. Two agents were using my account. Which one sent the request, and which grant did it use?
 
-\note{Abstract}{I study the extra bits a trusted broker must record to identify a caller. Each report names two candidates. When both sides share the same ordered pair, one bit is enough. If both slots of every ordered pair are possible and any pair containing the caller can survive, the minimum is $\lceil\log_2 n\rceil$ bits for $n\ge 2$ possible callers. I give a Lean solver that checks whether one bit works for a specified set of reports.}
+\note{Abstract}{A trusted broker issues a receipt before it knows which audit report will survive. In my three-agent example, every report names two possible callers. The conflicts between broker inputs form a triangle, so the smallest receipt alphabet has three symbols. I use zero-error coding to test when one bit suffices. If each roster has a report compatible with either slot, the test reduces to parity constraints on roster order. Given a table of report patterns, my Lean solver constructs a one-bit rule or determines that none exists.}
 
 \sm{\textbf{Keywords}\quad Agent identity, zero-error coding, side information, graph coloring}
 
@@ -69,7 +69,7 @@ The broker sees the caller and its slot. The reviewer sees a report number.
 \bottomrule
 \end{tabular*}
 \end{center}
-If the pair changes after dispatch, the broker has already committed to a bit. Section 2 shows how this can defeat every one-bit rule.
+Suppose Ash sends the request from slot zero of the first pair, but the reviewer sees report 13. Bit 0 now points to Cy. Section 2 gives three such changes that defeat every one-bit rule.
 
 \sub{What is measured}
 Two histories are aliases if they can yield the same report with different callers.
@@ -78,7 +78,7 @@ I count extra bits in a fixed-length receipt for one request. The broker must al
 
 \sm{Here an agent ID names a distinct running instance known to the broker. An account, model name or permitted role can be shared by several instances.}
 
-\sect{01}{The same names, different costs}{MAIN RESULT}
+\sect{01}{The same names, different costs}{BASELINE}
 Let $A$ have $n\ge 2$ agents. A history \mbox{$h=((u,v),s)$} has distinct agents $u,v$ and slot $s\in\{0,1\}$. The sender $a(h)$ is $u$ in slot zero and $v$ in slot one. All ordered pairs and both slots are possible. A broker sees $h$ and emits a deterministic symbol $f(h)$ before learning which report $z$ will survive.
 
 Write $\obs(h)$ for the allowed reports. The report alone gives the candidate set
@@ -96,7 +96,7 @@ This is a zero-error demand on feasible observations. An impossible observation 
 
 \tagg{Proof}Neither rule permits an outside caller. Both slots of the reported pair supply the two named callers in either system. Under agreement the slot suffices. A constant fails on the two slots of one pair.
 
-Under drift choose one broker input $h_i$ for each caller $i$, for example slot zero with any distinct partner. For any $i\ne j$, the report $(i,j)$ can arise from both $h_i$ and $h_j$. Hence $f(h_i)\ne f(h_j)$. These $n$ distinct symbols are necessary. Sending the caller's index attains the bound.\qed
+Under drift choose one broker input $h_i$ for each caller $i$, for example slot zero with any distinct partner. For any $i\ne j$, the report $(i,j)$ can arise from both $h_i$ and $h_j$. Hence $f(h_i)\ne f(h_j)$. These $n$ distinct symbols are necessary. This is the complete graph case of Witsenhausen's coloring argument [1]. Sending the caller's index attains the bound.\qed
 
 \note{Implication}{The extra payload can grow from 1 to $\lceil\log_2 n\rceil$ bits with no change in any displayed candidate set. For a million agents that is 20 bits. Partial drift requires its own analysis.}
 
@@ -148,7 +148,7 @@ For an edge from $(r,s)$ to $(t,u)$ the precise condition becomes
 \[
  b_r\oplus b_t=1\oplus s\oplus u.
 \]
-A consistent assignment gives a valid code by substitution. On the multigraph of rosters with one edge per constraint, summing the right sides by XOR around every closed walk must give zero. Necessity follows by cancellation. For sufficiency pick one bit per component and propagate it along paths. The closed-walk condition makes the result path independent.
+A consistent assignment gives a valid code by substitution. On the multigraph of rosters with one edge per constraint, summing the right sides by XOR around every closed walk must give zero. This is Harary's balance condition [2]. Necessity follows by cancellation. For sufficiency pick one bit per component and propagate it along paths. The closed-walk condition makes the result path independent.
 
 If a broker can use opposite orders for the same pair and the reviewer cannot distinguish the order, the raw slot fails. In this isolated example, flipping the convention for one order restores identification. The executable solver works on inputs directly, so it also handles missing local edges.
 

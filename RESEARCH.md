@@ -12,27 +12,27 @@ These are my proposed contributions. I have not established priority.
 
 ### [Robust Selection Under Reciprocal Cardinality Budgets](paper/selection.md)
 
-Version 0.1.3 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf) · [LaTeX](paper/selection.tex) · [Proofs](#robust-selection-proofs)
+Version 0.1.4 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf) · [LaTeX](paper/selection.tex) · [Proofs](#robust-selection-proofs)
 
 [Lhomme et al.](https://doi.org/10.1016/j.tcs.2026.116269) ask about two selection problems with reciprocal charges in Section 5. I use one reduction to prove both threshold problems NP-complete at budget one. A second reduction works even when the deviations are nearly equal dyadic numbers.
 
-For the single family with unit charges, I compare my $`O(n\log n)`$ sweep with their Theorem 1. The [model comparison and search record](paper/priority.md) explain which results were already known.
+For the single family with unit charges, the sweep takes $`O(n\log n)`$ operations under a streaming model with unit-cost exact arithmetic and indexing. The [model comparison and search record](paper/priority.md) explain which results were already known.
 
 ### [The Alias Problem. AI agent identity under delegated authority](paper/paper.md)
 
-Version 0.2.1 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Proofs](#agent-identity-proofs)
+Version 0.2.2 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Proofs](#agent-identity-proofs)
 
-I keep each report’s candidate list fixed and vary which information survives dispatch. The [one-way list problem](https://doi.org/10.4230/LIPIcs.TQC.2015.206) explains the lower bound when the pair can change.
+In the three-agent example, each report names two possible callers. The conflicts form a triangle, so a receipt needs three possible symbols. The [one-way list problem](https://doi.org/10.4230/LIPIcs.TQC.2015.206) explains the general lower bound under unrestricted drift.
 
-My solver checks whether one extra bit can identify the caller. It assumes the broker already knows who sent the request.
+I give a parity test for roster order and a Lean solver that checks whether one bit suffices. The broker must already know the caller.
 
 ### [Exact Query Complexity of Investigation Replay](paper/replay.md)
 
-Version 0.1.1 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf) · [LaTeX](paper/replay.tex) · [Proofs](#investigation-replay-proofs)
+Version 0.1.2 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf) · [LaTeX](paper/replay.tex) · [Proofs](#investigation-replay-proofs)
 
 A [decision-tree argument](https://doi.org/10.1016/S0304-3975(01)00144-X) shows why some calls are unavoidable. I use a property of shared evidence losses to recover a cheapest disagreement. Each non-root mask has a cheaper neighbor, so no new call is needed at the cutoff.
 
-I count calls to a deterministic observer. Its answers can still be wrong.
+The count is a worst case. As replies come in, a cheaper disagreement can rule out pending calls. A consistent observer can still be wrong.
 
 ## Citation
 
@@ -49,6 +49,8 @@ make verify
 ```
 
 Allow several minutes and several GB for the first build. Lake fetches the [pinned dependencies](lake-manifest.json) and the required Mathlib cache. Later runs reuse the build.
+
+If the Mathlib cache is unreachable, run `make verify USE_MATHLIB_CACHE=0`. Lake builds missing dependencies from source. This takes longer and runs the same checks.
 
 Read `verification.txt` locally or open the [GitHub Actions run summary](https://github.com/somoore/The-Alias-Problem/actions/workflows/verify.yml). If a check fails, include the commit, command and first failing example in your report.
 
@@ -176,7 +178,7 @@ The heap algorithm returns an optimal selection and a worst-case perturbation. T
 
 [heap_selection](proofs/SweepResult.lean#L122) · [heap_bounds](proofs/SweepResult.lean#L133)
 
-The model assumes constant-time exact arithmetic and indexing. It excludes the full proof log, bit costs and Python runtime.
+Lean uses noncomputable definitions over the reals. It bounds the operation counts and the formulas `Budget.work` and `Budget.space`. The model assumes constant-time exact arithmetic, comparisons and indexing. It excludes the full proof log, bit costs and Python runtime.
 
 ### Investigation replay proofs
 

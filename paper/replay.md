@@ -3,7 +3,7 @@
 *Shared evidence losses and reusable observations*
 
 **Scott Moore** · Security researcher<br>
-Version 0.1.1 · 23 December 2026<br>
+Version 0.1.2 · 23 December 2026<br>
 Working paper awaiting peer review
 
 [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf) · [LaTeX](replay.tex) · [Proof index](../RESEARCH.md#investigation-replay-proofs)
@@ -130,7 +130,11 @@ With two disjoint starts of size $`m\ge1`$ covering $`2m`$ domains, full budget 
 
 Enumerate affordable removals. Save a cheapest way to reach each mask and each pair. Group known masks by context and sort by access price. In each group, find the first reply that differs from its cheapest member’s reply. The lowest such price is $`H`$.
 
-After querying $`Q`$, return a cheapest pair with measured, conflicting replies and its removal set. If none exists, report agreement. Enumeration can take exponential time.
+I query a mask of lowest access price in $`Q`$ and update $`H`$ and $`Q`$ after each reply. Since $`H`$ never rises, the original $`|Q|`$ is a worst-case bound. A lower cutoff saves exactly those pending calls at or above the new cutoff.
+
+In the opening example, a reply other than Ash lowers $`H`$ to zero on the last call. With only $`\{a\}`$ recorded, that same reply at $`\{b\}`$ saves three of four calls.
+
+When $`Q`$ is empty, return a cheapest shared removal with two measured, conflicting replies. If none exists, report agreement. Enumeration can take exponential time.
 
 ### Limits and earlier work
 

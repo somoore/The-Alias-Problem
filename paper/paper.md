@@ -3,7 +3,7 @@
 *AI agent identity under delegated authority*
 
 **Scott Moore** · Security researcher<br>
-Version 0.2.1 · 23 December 2026<br>
+Version 0.2.2 · 23 December 2026<br>
 Working paper awaiting peer review
 
 [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX](paper.tex) · [Proof index](../RESEARCH.md#agent-identity-proofs)
@@ -12,9 +12,9 @@ The audit log says I read a file. Two agents were using my account. Which one se
 
 ## Abstract
 
-I study the extra bits a trusted broker must record to identify a caller. Each report names two candidates.
+A trusted broker issues a receipt before it knows which audit report will survive. In my three-agent example, every report names two possible callers. The conflicts between broker inputs form a triangle, so the smallest receipt alphabet has three symbols.
 
-When both sides share the same ordered pair, one bit is enough. If both slots of every ordered pair are possible and any pair containing the caller can survive, the minimum is $`\lceil\log_2 n\rceil`$ bits for $`n\ge 2`$ possible callers. I give a Lean solver that checks whether one bit works for a specified set of reports.
+I use zero-error coding to test when one bit suffices. If each roster has a report compatible with either slot, the test reduces to parity constraints on roster order. Given a table of report patterns, my Lean solver constructs a one-bit rule or determines that none exists.
 
 **Keywords** · Agent identity, zero-error coding, side information, graph coloring
 
@@ -30,7 +30,7 @@ If both sides keep the same order, one bit selects a caller from each row.
 | 12 | Bea | Cy |
 | 13 | Cy | Ash |
 
-If the pair changes after dispatch, the broker has already committed to a bit. Section 2 shows how this can defeat every one-bit rule.
+Suppose Ash sends the request from slot zero of the first pair, but the reviewer sees report 13. Bit 0 now points to Cy. Section 2 gives three such changes that defeat every one-bit rule.
 
 ### What is measured
 
@@ -71,7 +71,7 @@ In both models $`\mathcal C((i,j))=\{i,j\}`$ for every $`i\ne j`$. Yet the minim
 
 Under agreement the slot suffices. A constant fails on the two slots of one pair.
 
-Under drift choose one broker input $`h_i`$ for each caller $`i`$, for example slot zero with any distinct partner. For any $`i\ne j`$, the report $`(i,j)`$ can arise from both $`h_i`$ and $`h_j`$. Hence $`f(h_i)\ne f(h_j)`$. These $`n`$ distinct symbols are necessary. Sending the caller's index attains the bound. □
+Under drift choose one broker input $`h_i`$ for each caller $`i`$, for example slot zero with any distinct partner. For any $`i\ne j`$, the report $`(i,j)`$ can arise from both $`h_i`$ and $`h_j`$. Hence $`f(h_i)\ne f(h_j)`$. These $`n`$ distinct symbols are necessary. This is the complete graph case of Witsenhausen's coloring argument [1]. Sending the caller's index attains the bound. □
 
 **Implication.** The extra payload can grow from 1 to $`\lceil\log_2 n\rceil`$ bits with no change in any displayed candidate set. For a million agents that is 20 bits. Partial drift requires its own analysis.
 
@@ -141,7 +141,7 @@ b_r\oplus b_t=1\oplus s\oplus u.
 
 A consistent assignment gives a valid code by substitution.
 
-On the multigraph of rosters with one edge per constraint, summing the right sides by XOR around every closed walk must give zero. Necessity follows by cancellation.
+On the multigraph of rosters with one edge per constraint, summing the right sides by XOR around every closed walk must give zero. This is Harary's balance condition [2]. Necessity follows by cancellation.
 
 For sufficiency pick one bit per component and propagate it along paths. The closed-walk condition makes the result path independent.
 
