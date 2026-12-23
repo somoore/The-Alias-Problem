@@ -59,18 +59,25 @@ def audit(path, baseline):
     return f"{path} · {len(names)} theorems checked"
 
 
-def selection_audit():
+def project_audit():
     """Build the pinned dependency graph and audit compiled declarations, including private ones."""
-    # Only fetch the Mathlib closure used by the three entry points. Lake rebuilds
-    # local sources on change, even when this download is skipped on a warm build.
-    stamp = Path(".lake/selection-cache")
-    key = hashlib.sha256(Path("lake-manifest.json").read_bytes() +
-                         Path("lean-toolchain").read_bytes()).hexdigest()
+    # Refresh the cache when the toolchain, pinned packages or imports change.
+    modules = sorted(Path("proofs").glob("*.lean"))
+    fingerprint = hashlib.sha256()
+    for file in [Path("lake-manifest.json"), Path("lean-toolchain"), Path("lakefile.toml")]:
+        fingerprint.update(file.read_bytes())
+    for src in modules:
+        fingerprint.update(src.name.encode())
+        for line in src.read_bytes().splitlines():
+            if line.startswith(b"import "):
+                fingerprint.update(line)
+    stamp = Path(".lake/proof-cache")
+    key = fingerprint.hexdigest()
     if not stamp.exists() or stamp.read_text() != key:
         yield "Preparing pinned Lean dependencies (first build may take several minutes)"
-        run("lake", "exe", "cache", "get", "Completeness", "Fractions", "DyadicComplete")
+        run("lake", "exe", "cache", "get", *(src.stem for src in modules))
         stamp.write_text(key)
-    yield "Building selection proofs and checking axiom dependencies"
+    yield "Building all proofs and checking axiom dependencies"
     run("lake", "build", "Selection")
     result = run("lake", "env", "lean", "-DwarningAsError=true", "verification/Audit.lean")
     counts = dict(re.findall(r"^checked (\w+) (\d+)$", result, re.M))
@@ -79,7 +86,48 @@ def selection_audit():
         raise ValueError(f"Incomplete module audit: {sources ^ set(counts)}\n{result}")
     total = sum(map(int, counts.values()))
     yield f"Axiom audit · {len(counts)} modules, {total} theorem and definition declarations"
+    yield "Identity · exact fixed-length receipt sizes and hidden grant obstruction"
+    yield "Replay · worst-case number of new calls for deterministic strategies"
+    yield "Sweep · optimal plan for unit charges, at most n strict swaps and 2n switch times"
     yield "NP-completeness · single and coupled, unit budget, fixed k = 1, binary fractions, dyadic cases"
+
+
+def external_check():
+    """Check the exported proof terms and their dependencies with a second type checker."""
+    bindir = Path(run("lean", "--print-prefix")) / "bin"
+    exporter = shutil.which("leanexport", path=str(bindir))
+    checker = shutil.which("nanoda_bin", path=str(bindir))
+    if not exporter or not checker:
+        return "External check skipped · this Lean distribution lacks leanexport or Nanoda"
+    modules = ["Optimum", "DyadicComplete", "SweepPlan", "Receipt", "ReplayAdaptive"]
+    targets = [
+        "Selection.single_npComplete", "Selection.coupled_npComplete",
+        "Selection.fixed_one_npComplete", "Selection.Fractions.np_complete",
+        "Selection.Fractions.threshold_npComplete", "Near.np_complete",
+        "Sweep.Events.selection", "Sweep.Events.scan_optimal", "Sweep.Events.endpoint_iff",
+        "Alias.receipt_bits", "Alias.synthesis", "Alias.hidden_grant",
+        "Replay.Study.minimax", "Replay.Study.additive_minimax",
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        export = Path(tmp) / "proofs.ndjson"
+        config = Path(tmp) / "nanoda.json"
+        with export.open("wb") as out:
+            proc = subprocess.run(["lake", "env", exporter, *modules, "--", *targets],
+                                  stdout=out, stderr=subprocess.PIPE)
+        if proc.returncode:
+            raise ValueError(f"Proof export failed: {proc.stderr.decode(errors='replace')}")
+        config.write_text(json.dumps({
+            "export_file_path": str(export), "num_threads": 2,
+            "permitted_axioms": sorted(ALLOWED), "unpermitted_axiom_hard_error": True,
+            "nat_extension": True, "string_extension": True, "print_success_message": True,
+            "pp_to_stdout": True, "pp_declars": targets, "pp_options": {"proofs": False},
+        }))
+        report = run(checker, str(config))
+        # An export of an empty environment would otherwise pass a type checker.
+        result = re.search(r"Checked (\d+) declarations with no errors", report)
+        if not result or any("theorem " + name + " " not in report for name in targets):
+            raise ValueError(f"Incomplete external verification\\n{report}")
+        return f"Nanoda · {len(targets)} results, {result[1]} declarations including dependencies"
 
 
 def verify():
@@ -101,7 +149,8 @@ def verify():
     if baseline:
         raise ValueError(f"Missing proofs for {sorted(baseline)}")
     yield "All 82 proofs also type-check against v0.1.0 statements"
-    yield from selection_audit()
+    yield from project_audit()
+    yield external_check()
     yield "Axiom allowlist · " + ", ".join(sorted(ALLOWED))
     demo = run("lean", "--run", "proofs/Alias.lean")
     for title, verdict in [("Shared roster", "Slot bit works"),

@@ -2,13 +2,16 @@
 
 ## Shared evidence losses and reusable observations
 
-Scott Moore · Working paper 0.1.0 · 23 December 2026
+**Scott Moore** · Security researcher  
+Working paper 0.1.1 · 23 December 2026 · Awaiting peer review
 
 [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf) · [LaTeX](replay.tex) · [Proof index](../RESEARCH.md)
 
-Two copies of the same incident are missing different records. Which additional records could we drop from both copies at the lowest cost to make the answers disagree? Some versions of the incident have already been evaluated. Which results can the reviewer reuse?
+I replay the same incident with different records missing. I want the cheapest further loss that makes the answers disagree, using the same removal in every replay.
 
-**Abstract**  I give the minimum worst-case number of additional calls to a deterministic observer, conditional on a consistent partial transcript. One cutoff suffices. Query the unobserved affordable masks with access price strictly below the first recorded conflict. The same set works for every completion, and one completion forces every call in the set.
+**Abstract**  I count new calls needed to find the cheapest disagreement, or rule one out within budget. The observer is deterministic, with at least two possible labels and two distinct starting masks. For arbitrary completions of the recorded answers, one fixed set of calls attains the exact worst-case bound. Even an adaptive strategy needs every call in that set on one completion.
+
+**Keywords**  Query complexity, decision trees, counterfactuals, evidence loss
 
 ### Three unknown masks, one call
 
@@ -22,11 +25,11 @@ Suppose $`\{a\}`$ returned Ash and $`\{a,b\}`$ returned Bea. Query only $`\{b\}`
 
 The two unknown masks involving $`c`$ can be skipped. Without reading $`\{b\}`$, both prices remain possible. The exact worst case is one call.
 
-The task is to detect disagreement. A pipeline that always names the same wrong agent is perfectly stable under replay.
+Stability says nothing about accuracy. A pipeline can name the same wrong agent every time.
 
 ## 01 · The comparison graph
 
-Freeze the incident, pipeline, configuration, clock and randomness. For a finite set $`D`$ of evidence domains let $`f:2^D\to\Sigma`$ be any deterministic answer after the indicated losses, with $`|\Sigma|\ge2`$. Abstention is an answer. Each counted query returns its label. Failed attempts fall outside the bound. Assign positive integer prices and write $`c(Z)`$ for their sum over $`Z`$.
+Freeze the incident, pipeline, configuration, clock and randomness. For a finite set $`D`$ of evidence domains let $`f:2^D\to\Sigma`$ be any deterministic answer after the indicated losses, with $`|\Sigma|\ge2`$. Abstention counts as an answer. I count distinct new masks with a reply and exclude failed attempts. Assign positive integer prices and write $`c(Z)`$ for their sum over $`Z`$.
 
 Given a nonnegative integer budget $`B`$ and at least two distinct starting masks among $`X_1,\ldots,X_k`$, find a cheapest $`Z`$ with $`c(Z)\le B`$ such that some $`f(X_i\cup Z)\ne f(X_j\cup Z)`$, or certify none exists. Charge $`c(Z)`$ once for the shared intervention. Separately, count one observer call per new final mask $`T`$. A reply is reusable wherever $`T`$ recurs.
 
@@ -41,7 +44,7 @@ p(T)=\min_{i:X_i\subseteq T} c(T\setminus X_i)
 
 with an empty minimum equal to infinity. At threshold $`t`$ take vertices $`p(T)\le t`$. Join two if a common intervention costing at most $`t`$ produces them from two starts.
 
-**Lemma**  Components are exactly the classes of equal context. Every vertex has a distinct neighbor at its access price.
+**Lemma**  Two reachable masks are connected exactly when their contexts agree. Every vertex has a distinct neighbor at its access price.
 
 **Proof**  Every edge preserves context. Represent $`T=X_i\cup Z`$ with $`Z=T\setminus X_i`$ at minimum price. If $`d\in Z\cap U`$, choose $`X_j`$ containing $`d`$. The same $`Z`$ reaches $`R=X_j\cup Z`$, which can also be reached for at most $`c(Z)-c(\{d\})`$. Hence $`R\ne T`$. Repeat with a cheapest representation of $`R`$. Strict descent ends at a root $`X_j\cup w(T)`$.
 
@@ -70,30 +73,36 @@ Run any exact strategy on this completion. If it skips some $`T\in Q`$, change o
 
 If its context costs $`H`$, both vertices are roots and that context directly witnesses disagreement. If it costs less, all cheaper vertices there agree by connectivity. A measured endpoint at $`H`$ must differ from that common label. Its strictly cheaper neighbor from the lemma supplies a measured witness. No extra call at $`H`$ is needed. □
 
-Identical starts need zero calls. With two disjoint starts of size $`m\ge1`$ covering $`2m`$ domains, full budget and no history, the two families of supersets overlap only at the full mask. The bound is $`2^{m+1}-1`$, exponential in $`m`$.
+**Why shared losses matter**  On a three-vertex path with both edges priced one, different labels at the ends force disagreement. You still need the middle label to name the edge. Within each context, roots are adjacent and every other vertex has a cheaper neighbor.
 
-## 03 · Using the bound
+If all starts coincide, zero calls suffice. With two disjoint starts of size $`m\ge1`$ covering $`2m`$ domains, full budget and no history, the two families of supersets overlap only at the full mask. The bound is $`2^{m+1}-1`$, exponential in $`m`$.
 
-### From a transcript to a witness
+## 03 · Witness recovery and limits
 
-Enumerate affordable interventions and cache each resulting mask once. Keep the cheapest way to reach each mask and one cheapest producing intervention for each pair of endpoints. Group measured masks by context. In each group scan them by increasing access price. The first answer different from the first label gives that group’s conflict price. Minimize over groups to get $`H`$.
+### Finding a witness
 
-After reading $`Q`$, inspect the recorded pairs whose two labels are known. Return a cheapest disagreeing pair with its stored intervention, or report agreement. Section 2 proves that the cheapest price is correct even if endpoints at the cutoff remain unread. Enumeration may itself take exponential time.
+Enumerate affordable removals. Save a cheapest way to reach each mask and each pair. Group known masks by context and sort by access price. In each group, find the first reply that differs from its cheapest member’s reply. The lowest such price is $`H`$.
 
-### What must remain fixed
+After querying $`Q`$, return a cheapest pair with measured, conflicting replies and its removal set. If none exists, report agreement. Enumeration can take exponential time.
 
-Reusing a label assumes the same mask always gives the same answer, regardless of how the loss occurred. A changed prompt, external service or timing dependency can break that assumption. If order matters, the mask alone is an inadequate state description. No claim is made for stochastic replies or a model with promised correlations between labels.
+### Limits and earlier work
 
-Graph active learning such as $`S^2`$ [1] asks for vertex labels to learn a classification. This problem asks for a minimum-price disagreement with measured endpoints, under arbitrary deterministic completions. The shared-loss operation supplies the component structure. Priority for the exact bound has not been established.
+I can reuse a reply only if the final mask determines it. A changed prompt, clock, removal order or external service can invalidate the cache. The bound allows arbitrary deterministic completions.
 
-### What was checked
+Graph active learning [1] seeks a classification. Blanc et al. [2] find a nearest change for a monotone binary model. I ask for one shared removal across several starting masks. The lower bound uses a standard decision-tree argument [3]. The extra requirement here is to return a pair of replies that I have actually measured.
 
-Run `make verify` from the [repository](https://github.com/somoore/The-Alias-Problem). In `Replay.lean`, `upper_bound` gives witness sufficiency and `exact_certificate` establishes necessity on a common completion. Lean assumes strict increase under proper inclusion and uses $`B+1`$ for infinity. Counting and the adaptive argument are on paper.
+### Verification
 
-The binary tests cover 34,749 partial transcripts. A separate oracle intersects valid outputs over completions for 8,704 ternary transcripts, allowing an optimal next query after each answer.
+Run `make verify` at the [repository root](https://github.com/somoore/The-Alias-Problem). In `ReplayAdaptive.lean`, `additive_minimax` proves the exact number of distinct new calls, including adaptive choices. Lean uses $`B+1`$ for infinity. The proof counts calls. It gives no runtime bound.
+
+I compared the formula with exhaustive search in 34,749 binary and 8,704 ternary synthetic cases with partial transcripts.
+
+**Conclusion**  Once the recorded answers force a disagreement by price $`H`$, no new call at that price is necessary. Below it, every unmeasured reachable mask can be necessary on the same run. With no reusable answers the count can still be exponential.
 
 ### References
 
 [1] G. Dasarathy, R. Nowak and X. Zhu (2015). [S2: An efficient graph based active learning algorithm with application to nonparametric classification](https://proceedings.mlr.press/v40/Dasarathy15.html). PMLR 40, 503–522.
 
-Synthetic examples. AI assisted with writing, code and proofs. This draft has not been independently peer reviewed.
+[2] G. Blanc et al. (2022). [A query-optimal algorithm for finding counterfactuals](https://proceedings.mlr.press/v162/blanc22a.html). PMLR 162, 2075–2090.
+
+[3] H. Buhrman and R. de Wolf (2002). [Complexity measures and decision tree complexity: a survey](https://doi.org/10.1016/S0304-3975(01)00144-X). Theor. Comput. Sci. 288, 21–43.

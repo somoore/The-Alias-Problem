@@ -1,8 +1,18 @@
 {
   "title": "The Alias Problem",
-  "creators": [{"name": "Moore, Scott"}],
-  "description": "Three working papers, Lean proofs and finite tests on agent attribution, robust selection and investigation replay. The theorem index distinguishes formal checks from paper arguments.",
+  "creators": [
+    {
+      "name": "Moore, Scott"
+    }
+  ],
+  "description": "Scott Moore, security researcher. Three working papers awaiting peer review, with Lean proofs and synthetic tests. The proof index separates the mathematical results from implementation and runtime claims.",
   "upload_type": "software",
   "license": "MIT",
-  "keywords": ["agent identity", "delegated authority", "formal verification", "Lean 4", "robust selection"]
+  "keywords": [
+    "agent identity",
+    "delegated authority",
+    "formal verification",
+    "Lean 4",
+    "robust selection"
+  ]
 }

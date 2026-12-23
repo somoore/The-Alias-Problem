@@ -5,6 +5,12 @@ import Replay
 import Completeness
 import Fractions
 import DyadicComplete
+import Optimum
+import Receipt
+import ReplayAdaptive
+import SweepEvents
+import SweepOptimal
+import SweepPlan
 
 /- Keep the public claims attached to the continuous languages and to CSLib's
    own definitions of NP and polynomial-time many-one hardness. -/
@@ -20,6 +26,23 @@ example : NPComplete Selection.encData
 example (c u : Bool) : NPComplete Selection.Fractions.encInput {a | Selection.Fractions.yes c u a} :=
   Selection.Fractions.np_complete c u
 example (c : Bool) : NPComplete Selection.encData (Near.problem c) := Near.np_complete c
+
+example (c u : Bool) :
+    NPComplete Selection.Fractions.encInput (Selection.Fractions.thresholdProblem c u) :=
+  Selection.Fractions.threshold_npComplete c u
+
+example {A : Type} [Fintype A] (hn : 1 < Fintype.card A) (b : Nat) :
+    ((∃ f : (A × A) × Bool → Fin b → Bool, Alias.Identifies Alias.caller Alias.roster f) ↔
+      1 ≤ b) ∧
+    ((∃ f : (A × A) × Bool → Fin b → Bool, Alias.Identifies Alias.caller Alias.drift f) ↔
+      Nat.clog 2 (Fintype.card A) ≤ b) := Alias.receipt_bits hn b
+
+#check Replay.Study.additive_minimax
+#check Sweep.Events.Scan.best
+#check Sweep.Events.Scan.cost
+#check Sweep.Events.selection
+#check Sweep.Events.scan_optimal
+#check Sweep.Events.endpoint_iff
 
 open Lean in
 run_elab do

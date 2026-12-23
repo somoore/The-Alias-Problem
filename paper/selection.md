@@ -2,23 +2,26 @@
 
 ## Two decision problems and a unit-charge algorithm
 
-Scott Moore · Working paper 0.1.1 · 23 December 2026
+**Scott Moore** · Security researcher  
+Working paper 0.1.2 · 23 December 2026 · Awaiting peer review
 
 [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf) · [LaTeX](selection.tex) · [Proof index](../RESEARCH.md)
 
-**Abstract**  Lhomme et al. [1, Section 5] ask what happens when activating an increase of size $`d_i`$ costs $`1/d_i`$. I propose an NP-completeness proof for both single-stage decision problems, even at budget one. A second reduction uses nearly equal dyadic deviations. With unit charges instead, a sweep solves the single family in $`O(n\log n)`$ operations and linear space.
+**Abstract**  I study two robust selection problems. Before costs increase, select $`p`$ items in either of two modes, or select $`p`$ per mode with a minimum overlap. Any positive increase on item $`i`$ costs the adversary $`1/d_i`$, where $`d_i>0`$ is the largest allowed increase. Sorting suffices to check a plan. Deciding whether some plan meets a cost limit is NP-complete in both models, even at budget one. The result persists for nearly equal dyadic deviations. When each increase costs one unit instead, I solve the first problem in $`O(n\log n)`$ comparisons and exact arithmetic operations.
 
-### Why the reciprocal rule matters
+**Keywords**  Robust selection, budgeted uncertainty, NP-completeness, sweep algorithms
 
-A larger deviation does more damage at its endpoint and costs less to activate. For a given plan the adversary can sort once and take a prefix. The question is whether this also makes choosing the plan easy.
+### Reciprocal charges
 
-The reduction uses a small extra deviation, the anchor. Every original can be hit at once. The adversary can add the anchor to all selected originals only if their source sum falls short of the target. The anchor penalizes shortfalls. The fully increased originals penalize excesses.
+Lhomme et al. [1, Section 5] left the complexity of two reciprocal cases open. A larger deviation costs less to activate and does more damage. This gives a greedy rule for attacking a fixed plan.
+
+I encode a SUBSET SUM instance by adding one item, the anchor. A sum below the target leaves enough budget to hit the anchor too. A sum above the target already costs too much. Only equality passes. The second construction needs no anchor.
 
 ### Three budgets that give different answers
 
 For a selected item with $`d=4`$ and $`\Gamma=1/8`$, a support charge of $`1/4`$ blocks every positive increase. A normalized volume budget $`\delta/4\le\Gamma`$ allows loss $`1/2`$. Relaxing a binary activation to $`0\le z\le1`$ with $`z/4\le\Gamma`$ and $`\delta\le4z`$ allows loss $`2`$.
 
-Sections 1–3 give the two reductions. Sections 4–5 treat a different, unit-charge problem. Sections 6–7 compare prior results and describe attempts to falsify the proofs. These are proposed classifications. Priority remains open.
+Lean checks the classifications and the mathematical sweep. I give the heap and runtime argument in Section 5. Section 6 compares the results with earlier work. Priority remains open.
 
 ## 01 · Decision problems
 
@@ -32,23 +35,25 @@ F(x,y)=C^\top x+c^\top y+\max_{\delta\in\mathcal U}\delta^\top y,
 \mathcal U=\left\{0\le\delta\le d:\sum_{i:\delta_i>0}\frac1{d_i}\le\Gamma\right\}.
 ```
 
-Here $`\delta`$ is real and $`0\le k\le p\le n`$ are integers. The two feasible sets follow [1, Section 2].
+Here $`\delta`$ is real and $`0\le k\le p\le n`$ are integers. I use the feasible sets in [1, Section 2]. The reciprocal rule needs positive $`d_i`$.
 
 **Single**  W-Con-Car $`(p)`$ selects $`p`$ distinct items, each in one mode. Require $`\sum_i(x_i+y_i)=p`$ and $`x^\top y=0`$.
 
 **Coupled**  W-Con-Car $`(p,k)`$ requires $`\sum_i x_i=\sum_i y_i=p`$ and $`x^\top y\ge p-k`$. Both costs apply on the overlap.
 
-**Theorem 1 (proposed)**  Both decision problems are NP-complete with $`\Gamma=1`$ and variable $`p`$. The coupled reduction works for every allowed $`k`$, including fixed $`k=1`$.
+**Theorem 1**  With $`p`$ part of the input, both threshold problems are NP-complete even at $`\Gamma=1`$. The construction works for every allowed overlap bound, including fixed $`k=1`$ in the coupled case.
+
+The source asks for the minimum of $`F`$. There are finitely many plans, and the maximum below is attained. Thus a yes answer means exactly $`\min F\le T`$. Computing that minimum is NP-hard. The classification as NP-complete applies to the decision question.
 
 ### Membership in NP
 
 For a certificate $`(x,y)`$, check feasibility and discard increases outside $`y`$. For each affordable set, allow increases only on that set, including zero. These closed boxes form a finite union on which the maximum exists. Increasing every active coordinate to its endpoint preserves its support charge.
 
-Order the selected deviations from largest to smallest. Among all supports of a given size the prefix has both minimum charge and maximum loss. Hence the longest affordable prefix is optimal, including ties. Compare rationals by cross multiplication. Products of denominators have bit length bounded by the sum of their bit lengths, so the check is polynomial.
+Order the selected deviations from largest to smallest. Among all supports of a given size the prefix has both minimum charge and maximum loss. Hence the longest affordable prefix is optimal, including ties. Use exact rational comparisons. Products of denominators have bit length bounded by the sum of their bit lengths, so the check is polynomial.
 
 ## 02 · The anchor reduction
 
-**Source**  Ask if exactly $`q`$ of some positive integers $`v_i`$ sum to $`B\ge1`$. From SUBSET SUM [2] with $`m\ge1`$ nonnegative integers $`a_i`$ and positive target $`b`$, take all $`a_i+1`$, append $`m`$ ones, and put $`q=m`$, $`B=b+m`$. Pad a solution with ones. Conversely subtract one per selected entry to recover a subset summing to $`b`$. Trivial targets can be decided directly.
+**Source**  Ask if exactly $`q`$ of some positive integers $`v_i`$ sum to $`B\ge1`$. From SUBSET SUM [2] with $`m\ge1`$ nonnegative integers $`a_i`$ and positive target $`b`$, take all $`a_i+1`$, append $`m`$ ones, and put $`q=m`$, $`B=b+m`$. Pad a solution with ones. Conversely subtract one per selected entry to recover a subset summing to $`b`$. For target zero use a fixed yes-instance. An empty list with positive target is a no-instance.
 
 **Construction**  Use one additional item, the anchor. Set
 
@@ -126,7 +131,7 @@ The dyadic restriction applies to costs, deviations and threshold. Precision gro
 
 ## 04 · Unit charges
 
-Now charge one unit per positive increase in the single family. Put $`a=\lfloor\Gamma\rfloor`$. The adversary can fully increase up to $`a`$ uncertain items. This covers continuous cardinality and the discrete endpoint model for $`d_i>0`$. The discrete comparison assumes positive deviations. Charging a zero deviation just because $`\delta_i=d_i=0`$ would consume budget.
+Now charge one unit per positive increase in the single family. Put $`a=\lfloor\Gamma\rfloor`$. The adversary can fully increase up to $`a`$ uncertain items. This covers continuous cardinality and the discrete endpoint model for $`d_i>0`$. Charging a zero deviation just because $`\delta_i=d_i=0`$ would consume budget.
 
 **Theorem 2**  For this version of Any-Car $`(p)`$, one can return an optimal plan in $`O(n\log n)`$ comparisons and arithmetic operations with $`O(n)`$ extra space. The bound assumes exact ordered arithmetic.
 
@@ -158,51 +163,51 @@ With $`h_i=\max(s_i,g_i)`$ the score is constant if $`f_i\le h_i`$. Otherwise it
 
 ## 05 · Maintaining the best items
 
-Convexity lets us defer rank repairs to the next endpoint.
-
 ### Sweep in increasing time
 
-For $`p=0`$ return the empty plan. Initialize all scores at $`h_i`$ and select the largest $`p`$. Maintain two heaps, one for the lowest selected flat and one for the highest rejected rise, keyed respectively by value and by intercept $`g_i`$. Track membership, slope and base per item. If the selected bases sum to $`S`$ and $`r`$ selected scores rise, evaluate $`S+(r-a)t`$ in constant time.
+For $`p=0`$ return the empty plan. Start with the top $`p`$ scores at zero, all flat. Use a min-heap for selected flat scores and a max-heap for rejected rising scores keyed by $`g_i`$. Each score has a base and slope. If selected bases sum to $`S`$ and $`r`$ selected scores rise, evaluate $`S+(r-a)t`$ in constant time.
 
-At zero and each distinct event time $`t`$, use the slopes from the preceding interval. While the best rejected rise strictly exceeds the weakest selected flat, swap them. Stop if either heap is empty. Apply the batch of slope switches, including any starts at zero. Each switch preserves value. Update the bases, membership and heap entries after each change. Record a maximizing time.
+At each event $`t`$, including zero, use the incoming slopes. Swap the highest rejected rise with the lowest selected flat while both exist and the rise strictly beats the flat. Then apply all slope changes at $`t`$. They preserve values. Update the heaps and totals after each change. Save a maximizing time.
 
 ### Invariant and total work
 
-At the previous endpoint every selected value dominated every outsider. Equal slopes keep their order. A rejected flat cannot overtake a selected rise. Only rejected rises can overtake selected flats.
+Every selected item was at least as good as every outsider at the last endpoint. Equal slopes preserve order. Only a rejected rise can pass a selected flat.
 
-Each incoming rise dominates the remaining rejected rises and is dominated by every already selected rise. Therefore a displaced flat is below every selected rise and no higher than the surviving selected flats. Previously rejected flats also remain below or tied with the new cutoff. Induction gives a top set when repairs end. Strict swaps suffice even with simultaneous ties.
+The incoming rise beats the weakest selected flat and dominates all rejected rises. The displaced flat is now below every selected rise and no higher than any remaining selected flat. Previously rejected flats remain below or tied with the cutoff. Induction gives a top set when swaps stop, including ties.
 
-Charge each strict swap to the incoming index. It enters while rising. Only a flat item can leave, so it cannot leave until its rise ends. It will never rise again. Thus there are at most $`n`$ swaps and $`2n`$ switches. Indexed heaps or lazy deletion with version tags use linear total entries. Sorting and heap work cost $`O(n\log n)`$ operations.
+An entrant is rising. It cannot leave until it becomes flat, and it can never rise again. This gives at most $`n`$ swaps and $`2n`$ switches. The heaps start with at most $`n`$ entries. A switch adds at most one, a swap removes two, and each stale entry is removed once. One final check per batch suffices. The sorts and $`O(n)`$ heap operations cost $`O(n\log n)`$ time and $`O(n)`$ space.
 
-At the best time, sort the $`w_i`$ once more and take the best $`p`$ in their maximizing modes. Its guarantee is at least the saved value by maximizing over $`t`$ for that plan, and at most $`V_p`$ by definition. This proves optimality and the bound. □
+At the saved time sort the $`w_i`$ once more and take the top $`p`$ in their maximizing modes, choosing fixed at ties. Optimizing the threshold for this plan can only improve its score, already $`V_p`$. Hence the plan is optimal. □
 
 **Tight example**  Let $`n\ge2`$, $`p=1`$, $`M=n(n-1)`$, $`s_i=M+\mathbf 1_{\{i=n\}}`$, $`g_i=s_i-i(i-1)`$ and $`f_i=M+2i`$ for $`1\le i\le n`$. Initially $`n`$ wins. Item $`i`$ starts at $`i(i-1)`$ and stops at $`i(i+1)-\mathbf 1_{\{i=n\}}`$. At each stop its peak strictly beats the previous winner. Repairs precede slope changes, so the entrants are $`1,\ldots,n`$. This is tight for this sweep only.
 
 ## 06 · Comparison with earlier work
 
-**Published questions**  The November 2025 preprint [1, p. 12] and the journal article [1, p. 9] list both reciprocal cardinality problems as open. Observation 4 allows arbitrary weights and sets $`w_i=d_i`$ in a hardness transfer. That substitution does not give $`w_i=1/d_i`$.
+**Published questions**  The preprint [1, p. 12] and journal article [1, p. 9] list both reciprocal cases as open. Observation 4 allows arbitrary weights and sets $`w_i=d_i`$ in a hardness transfer. That substitution does not give $`w_i=1/d_i`$.
 
 **Closest reduction**  Goerigk and Khosravi [4, Theorem 1] already force equality with a budget $`V-1`$ and a cost cap $`V`$. Their constraint requires an item to survive. Here the anchor encodes both inequalities in one worst-case cost, with loss tied to inverse charge and a prescribed selection size. The unit gap itself is an existing idea.
 
-**Different feasible sets**  Poss [5] considers knapsack polytopes. The example on page 1 separates fractional switches from discrete activation. Brauner et al. [6] allow a choice after the scenario is known and charge deviation ratios. Here both vectors are fixed in advance. The coupled hardness follows by choosing $`x=y`$, so it adds no separate overlap gadget.
+**Different feasible sets**  Poss [5] considers knapsack polytopes. The example on page 1 separates fractional switches from discrete activation. Brauner et al. [6] allow a choice after the scenario is known and charge deviation ratios. Here both vectors are fixed in advance. Constant fixed costs let me choose $`x=y`$. The coupled case uses the same reduction. I make no claim that overlap itself causes hardness.
 
-**Algorithmic comparison**  Bertsimas and Sim [3, Theorem 3] reduce robust optimization to nominal solves. Lee and Kwon [7] reduce their number. The sweep reuses the selected set between thresholds. For Any-Car $`(p)`$, [1, Theorem 1] gives $`O(\min\{np^2+n\log n,n^2\})`$. Theorem 2 improves that upper bound if $`p^2/\log n\to\infty`$. For fixed $`p`$ the bounds agree in order. The comparison counts exact arithmetic operations.
+**Algorithmic comparison**  Bertsimas and Sim [3, Theorem 3] reduce robust optimization to nominal solves. Lee and Kwon [7] reduce their number. I keep the best $`p`$ items between thresholds and bound the number of exchanges over the entire scan. For Any-Car $`(p)`$, [1, Theorem 1] gives $`O(\min\{np^2+n\log n,n^2\})`$. Theorem 2 improves that upper bound if $`p^2/\log n\to\infty`$. For fixed $`p`$ the bounds agree in order. The comparison counts exact arithmetic operations.
 
-Observation 5 in [1] transfers the sweep to single W-Dis-Vol with $`w_i=1/d_i`$ because every full increase costs $`w_i d_i=1`$. The sweep does not solve the coupled family or reciprocal support pricing.
+For single W-Dis-Vol, a full increase costs $`w_i d_i=1`$ when $`w_i=1/d_i`$ [1, Observation 5]. The sweep applies there too. It gives no such bound for the coupled problem or for reciprocal support charges.
 
-The literature search found no matching classification or earlier matching sweep. The [search record](https://github.com/somoore/The-Alias-Problem/blob/main/paper/priority.md) lists scope and blind spots. Independent review and priority checks remain necessary.
+I found no earlier exact match. Goerigk, Henke and Wulf [8] study two-stage selection, where the second choice can depend on the scenario. The [search record](https://github.com/somoore/The-Alias-Problem/blob/main/paper/priority.md) gives the scope and limits of the comparison.
 
-## 07 · How to challenge the results
+## 07 · Verification and limits
 
-**Change the rule**  For SUBSET SUM with values $`(2,2)`$ and target $`1`$, padding gives $`(3,3,1,1)`$ and $`B=3`$. The no-instance becomes a yes-instance if a support must cost strictly less than one after scaling. The two ones plus the anchor hit equality, so that attack disappears. Switching to discrete normalized volume also flips the answer. Both changes are tested.
+**Budget equality**  For SUBSET SUM with values $`(2,2)`$ and target $`1`$, padding gives $`(3,3,1,1)`$ and $`B=3`$. The no-instance becomes a yes-instance if a support must cost strictly less than one after scaling. The two ones plus the anchor hit equality, so that attack disappears. Switching to discrete normalized volume also flips the answer. Both changes are tested.
 
-**Change the precision**  For the singleton $`2^{60}`$ with target $`2^{60}`$, rounding just the dyadic deviations to $`p=1`$ changes yes to no. Exact arithmetic matters.
+**Rounding**  For the singleton $`2^{60}`$ with target $`2^{60}`$, rounding just the dyadic deviations to $`p=1`$ changes yes to no. Exact arithmetic matters.
 
-**Formal scope**  Lean 4.37.1 checks Theorem 1 and the dyadic proposition. The proofs use [CSLib Frontier](https://github.com/cslib-community/cslib-frontier/blob/061333a4d0af8cc65a1521ac3e6fb79d9cd52e3b/CslibFrontier/Computability/Complexity/Problems/SubsetSum.lean#L592) for binary SUBSET SUM, polynomial-time reductions and NP membership. They cover real perturbations, both decision families and the verifier on arbitrary inputs. The common denominators used in Lean can exceed the individual ones. Their bit lengths remain polynomial.
+**Formal scope**  Lean 4.37.1 checks Theorem 1 and the dyadic result. `Optimum.lean` connects the threshold to the attained minimum. The reductions use binary SUBSET SUM from CSLib Frontier [9].
 
-`Sweep.lean` checks natural-number identities, local exchanges and a $`p+n`$ bound for abstract traces. The sharper $`n`$ bound, trace realization, rational case and complexity are paper arguments.
+`SweepPlan.lean` checks optimality for real costs, at most $`n`$ strict swaps and at most $`2n+1`$ recorded values. The heap implementation and the time and space bounds are outside Lean.
 
-Run `make verify` at the [repository root](https://github.com/somoore/The-Alias-Problem). The tests compare against direct enumeration and a separate dynamic program. They include 1,090 raw source inputs per reduction, 3,104 prefix cases, 4,000 sweep comparisons with plan recovery and 99 examples attaining the swap bound. These checks are finite.
+Run `make verify` at the [repository root](https://github.com/somoore/The-Alias-Problem). Synthetic tests include 1,090 source inputs per reduction, 3,104 prefix cases, 4,000 comparisons with a separate dynamic program and 99 examples attaining the swap bound.
+
+**Conclusion**  With reciprocal charges, one sort checks a plan, yet deciding whether a plan meets the threshold is NP-complete. The sweep relies on a different assumption. Every positive increase costs the same.
 
 ### References
 
@@ -218,6 +223,8 @@ Run `make verify` at the [repository root](https://github.com/somoore/The-Alias-
 
 [6] N. Brauner et al. (2024). [A single representative min–max–min robust selection problem with alternatives and budgeted uncertainty](https://doi.org/10.1016/j.dam.2024.02.005). Discrete Appl. Math. 349, 106–112.
 
-[7] T. Lee and C. Kwon (2014). [A short note on the robust combinatorial optimization problems with cardinality constrained uncertainty](https://www.chkwon.net/papers/lee20144or.pdf). Author manuscript.
+[7] T. Lee and C. Kwon (2014). [A short note on the robust combinatorial optimization problems with cardinality constrained uncertainty](https://doi.org/10.1007/s10288-014-0270-7). 4OR 12, 373–378.
 
-Synthetic examples. AI assisted with writing, code and proofs. This draft has not been independently peer reviewed.
+[8] M. Goerigk, D. Henke and L. Wulf (2026). [The Complexity Landscape of Two-Stage Robust Selection Problems with Budgeted Uncertainty](https://arxiv.org/abs/2602.16465). Preprint, arXiv 2602.16465.
+
+[9] CSLib Frontier. [Binary SUBSET SUM](https://github.com/cslib-community/cslib-frontier/blob/061333a4d0af8cc65a1521ac3e6fb79d9cd52e3b/CslibFrontier/Computability/Complexity/Problems/SubsetSum.lean). Lean source, commit 061333a4d0af.
