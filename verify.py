@@ -1,6 +1,8 @@
 """Check all three papers with Lean and Python. Also run the SMT example if Z3 is installed."""
 from pathlib import Path
+import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -22,8 +24,6 @@ def audit(path, baseline):
     # The four files use simple namespace blocks and one declaration per header.
     # Ask Lean inside each namespace so that private helpers are visible too.
     source = path.read_text(encoding="utf8")
-    if re.search(r"\b(sorry|admit|sorryAx|axiom|native_decide)\b", source):
-        raise ValueError(f"{path} contains a disallowed proof token")
     stack, names, lines = [], set(), []
     for line in source.splitlines():
         if match := re.fullmatch(r"namespace (\w+)", line):
@@ -59,7 +59,31 @@ def audit(path, baseline):
     return f"{path} · {len(names)} theorems checked"
 
 
+def selection_audit():
+    """Build the pinned dependency graph and audit compiled declarations, including private ones."""
+    # Only fetch the Mathlib closure used by the three entry points. Lake rebuilds
+    # local sources on change, even when this download is skipped on a warm build.
+    stamp = Path(".lake/selection-cache")
+    key = hashlib.sha256(Path("lake-manifest.json").read_bytes() +
+                         Path("lean-toolchain").read_bytes()).hexdigest()
+    if not stamp.exists() or stamp.read_text() != key:
+        yield "Preparing pinned Lean dependencies (first build may take several minutes)"
+        run("lake", "exe", "cache", "get", "Completeness", "Fractions", "DyadicComplete")
+        stamp.write_text(key)
+    yield "Building selection proofs and checking axiom dependencies"
+    run("lake", "build", "Selection")
+    result = run("lake", "env", "lean", "-DwarningAsError=true", "verification/Audit.lean")
+    counts = dict(re.findall(r"^checked (\w+) (\d+)$", result, re.M))
+    sources = {str(path.relative_to("proofs").with_suffix("")) for path in Path("proofs").rglob("*.lean")}
+    if set(counts) != sources:
+        raise ValueError(f"Incomplete module audit: {sources ^ set(counts)}\n{result}")
+    total = sum(map(int, counts.values()))
+    yield f"Axiom audit · {len(counts)} modules, {total} theorem and definition declarations"
+    yield "NP-completeness · single and coupled, unit budget, fixed k = 1, binary fractions, dyadic cases"
+
+
 def verify():
+    os.environ.setdefault("LEAN_NUM_THREADS", "4")
     version = run("lean", "--version")
     pin = Path("lean-toolchain").read_text().strip().split(":v")[-1]
     if f"version {pin}," not in version:
@@ -70,10 +94,14 @@ def verify():
     if len(baseline) != 82:
         raise ValueError("Expected all 82 reference types from v0.1.0")
     for path in sorted(Path("proofs").rglob("*.lean")):
-        yield audit(path, baseline)
+        if re.search(r"\b(sorry|admit|sorryAx|axiom|native_decide)\b", path.read_text(encoding="utf8")):
+            raise ValueError(f"{path} contains a disallowed proof token")
+    for name in ("Alias", "Anchor", "Replay", "Sweep"):
+        yield audit(Path("proofs") / f"{name}.lean", baseline)
     if baseline:
         raise ValueError(f"Missing proofs for {sorted(baseline)}")
     yield "All 82 proofs also type-check against v0.1.0 statements"
+    yield from selection_audit()
     yield "Axiom allowlist · " + ", ".join(sorted(ALLOWED))
     demo = run("lean", "--run", "proofs/Alias.lean")
     for title, verdict in [("Shared roster", "Slot bit works"),

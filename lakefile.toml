@@ -1,0 +1,21 @@
+name = "selection"
+defaultTargets = ["Selection"]
+
+# Use the Mathlib patch release that matches lean-toolchain. Frontier's
+# last revision before its 4.38 upgrade targets the 4.37 series.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "061333a4d0af8cc65a1521ac3e6fb79d9cd52e3b"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Selection"
+srcDir = "proofs"
+roots = ["Alias", "Anchor", "Bridge", "Completeness", "Continuous", "Dyadic", "DyadicBounds", "DyadicComplete", "DyadicDecision", "DyadicTime", "Encoding", "Fractions", "Membership", "Model", "NearInput", "NearProof", "Prefix", "ReductionTime", "Replay", "Sweep", "Transform", "Widths"]
+allowNonModules = true
+leanOptions = {warningAsError = true}

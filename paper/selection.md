@@ -2,7 +2,7 @@
 
 ## Two decision problems and a unit-charge algorithm
 
-Scott Moore · Working paper 0.1.0 · 23 December 2026
+Scott Moore · Working paper 0.1.1 · 23 December 2026
 
 [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf) · [LaTeX](selection.tex) · [Proof index](../RESEARCH.md)
 
@@ -76,7 +76,7 @@ qD+S+(B+1)\mathbf{1}_{\{B>S\}}.
 
 It is at most $`T`$ precisely for $`S=B`$. Equality in the support constraint at $`S=B-1`$ matters.
 
-**Normalize**  Multiply all $`C,c,d,T`$ by the constructed positive $`\Gamma`$. All reciprocal charges divide by $`\Gamma`$, so budget one permits exactly the same supports. Costs and threshold scale together. All numerators and denominators use $`O(\log W+\log(B+1)+\log(p+1))`$ bits. Together with membership this proves Theorem 1. □
+**Normalize**  Multiply all $`C,c,d,T`$ by the constructed positive $`\Gamma`$. All reciprocal charges divide by $`\Gamma`$, so budget one permits exactly the same supports. Costs and threshold scale together. Each displayed fraction uses $`O(\log W+\log(B+1)+\log(p+1))`$ bits. Together with membership this proves Theorem 1. □
 
 Example before scaling. For $`(v_1,v_2,v_3)=(1,2,3)`$, $`q=2`$ and $`B=4`$, we get $`D=35`$ and $`T=74`$. With the anchor, sums $`3,4,5`$ cost $`78,74,75`$. Only the middle sum passes. This reduction does not show strong NP-hardness.
 
@@ -101,7 +101,7 @@ T=p^2+(B+1/2)/U.
 \end{gathered}
 ```
 
-We have $`|h_i|<pW/A\le1/(8U)`$. Since $`v_i\le W-1`$, both proximity bounds follow. Denominator bit lengths are $`O(n+\log W)`$. For $`p>1`$, any $`p-1`$ charges sum to less than one since $`d_i>p-1`$. For $`p=1`$ the empty support fits.
+We have $`|h_i|<pW/A\le1/(8U)`$. Since $`v_i\le W-1`$, both proximity bounds follow. Individual denominator bit lengths are $`O(n+\log W)`$. For $`p>1`$, any $`p-1`$ charges sum to less than one since $`d_i>p-1`$. For $`p=1`$ the empty support fits.
 
 For $`p`$ uncertain choices summing to $`S`$ in the source, expand the reciprocal charges over those choices exactly.
 
@@ -198,7 +198,7 @@ The literature search found no matching classification or earlier matching sweep
 
 **Change the precision**  For the singleton $`2^{60}`$ with target $`2^{60}`$, rounding just the dyadic deviations to $`p=1`$ changes yes to no. Exact arithmetic matters.
 
-**Lean boundary**  `Anchor.lean` checks padding, attainability and both normalized support decisions. With $`P=\prod_i v_i`$ and $`G=W+B-1`$, normalized costs have common denominator $`PD`$ and support charges denominator $`G`$. The proofs use integer numerators. The source hardness, continuous model, encoding length and Section 3 remain paper arguments.
+**Formal scope**  Lean 4.37.1 checks Theorem 1 and the dyadic proposition. The proofs use [CSLib Frontier](https://github.com/cslib-community/cslib-frontier/blob/061333a4d0af8cc65a1521ac3e6fb79d9cd52e3b/CslibFrontier/Computability/Complexity/Problems/SubsetSum.lean#L592) for binary SUBSET SUM, polynomial-time reductions and NP membership. They cover real perturbations, both decision families and the verifier on arbitrary inputs. The common denominators used in Lean can exceed the individual ones. Their bit lengths remain polynomial.
 
 `Sweep.lean` checks natural-number identities, local exchanges and a $`p+n`$ bound for abstract traces. The sharper $`n`$ bound, trace realization, rational case and complexity are paper arguments.
 
