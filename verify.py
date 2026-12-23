@@ -1,5 +1,6 @@
 """Reproduce section 13 using the pinned Lean and Python standard libraries."""
 from pathlib import Path
+import json
 import re
 import subprocess
 import sys
@@ -16,7 +17,7 @@ def run(*args):
     return result.stdout.strip()
 
 
-def audit(path):
+def audit(path, baseline):
     # The four files use simple namespace blocks and one declaration per header.
     # Ask Lean inside each namespace so that private helpers are visible too.
     source = path.read_text(encoding="utf8")
@@ -35,6 +36,12 @@ def audit(path):
         lines.append(line)
     if stack or not names or len(names) != len(re.findall(r"\btheorem\s+", source)):
         raise ValueError(f"Review declaration coverage in {path}")
+    # Recheck each proof against its fully applied type from Lean 4.19.0.
+    # This catches a change to a statement even when the new proof compiles.
+    for name in sorted(names):
+        if name not in baseline:
+            raise ValueError(f"Missing reference type for {name}")
+        lines.append(f"example : {baseline.pop(name)} := @{name}")
     with tempfile.TemporaryDirectory(dir=".") as tmp:
         copy = Path(tmp) / path.name
         copy.write_text("\n".join(lines) + "\n", encoding="utf8")
@@ -58,10 +65,16 @@ def verify():
         raise ValueError(f"Expected Lean {pin}, found {version}")
     yield version
     yield f"Python {sys.version.split()[0]}"
-    for module in ("Alias", "Anchor", "Sweep", "Replay"):
-        yield audit(Path(module + ".lean"))
+    baseline = json.loads(Path("proofs/v0.1.0-types.json").read_text(encoding="utf8"))
+    if len(baseline) != 82:
+        raise ValueError("Expected all 82 reference types from v0.1.0")
+    for path in sorted(Path("proofs").rglob("*.lean")):
+        yield audit(path, baseline)
+    if baseline:
+        raise ValueError(f"Missing proofs for {sorted(baseline)}")
+    yield "All 82 proofs also type-check against v0.1.0 statements"
     yield "Axiom allowlist · " + ", ".join(sorted(ALLOWED))
-    demo = run("lean", "--run", "Alias.lean")
+    demo = run("lean", "--run", "proofs/Alias.lean")
     for title, verdict in [("Shared roster", "Slot bit works"),
                            ("Opposite order", "Slot bit fails"),
                            ("Uncertain roster", "No one-bit function of roster and slot works.")]:
@@ -69,7 +82,7 @@ def verify():
         if len(block) != 2 or verdict not in re.split(r"\n\S", block[1])[0]:
             raise ValueError(demo)
     yield "Receipt examples · 3 expected verdicts"
-    checks = run(sys.executable, "checks.py")
+    checks = run(sys.executable, "experiments/checks.py")
     if len(checks.splitlines()) != 5:
         raise ValueError(f"Incomplete experiment output\n{checks}")
     yield checks

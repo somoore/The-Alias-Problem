@@ -85,7 +85,7 @@ private theorem splitSorted (a : Nat) (xs : List Nat) :
       exact h (List.drop_eq_nil_of_le (by omega))
     rw [List.length_take, Nat.min_eq_left this]
   · rw [List.take_append_drop]
-    exact (List.sorted_mergeSort (le := fun x y : Nat => decide (x ≥ y))
+    exact (List.pairwise_mergeSort (le := fun x y : Nat => decide (x ≥ y))
       (by simp; omega) (by simp; omega) xs).imp (by simp)
 
 /-- Includes empty lists, tied cutoffs, zero budget and excess budget. -/
@@ -156,16 +156,16 @@ theorem segment {i : Item} {l r : Nat} (h : Unbroken i l r) :
   by_cases a : i.f ≤ max i.s i.g ∨ i.f - i.g ≤ l
   · refine ⟨⟨max i.s i.f, false⟩, ?_⟩
     intro t left right
-    simp only [weight, value, Bool.false_eq_true, if_false]
+    simp only [weight, value, Bool.false_eq_true, ite_false]
     omega
   by_cases b : r ≤ max i.s i.g - i.g
   · refine ⟨⟨max i.s i.g, false⟩, ?_⟩
     intro t left right
-    simp only [weight, value, Bool.false_eq_true, if_false]
+    simp only [weight, value, Bool.false_eq_true, ite_false]
     omega
   · refine ⟨⟨i.g, true⟩, ?_⟩
     intro t left right
-    simp only [weight, value, if_true]
+    simp only [weight, value, ite_true]
     omega
 
 def objective (xs : List Item) (a t : Nat) : Int :=

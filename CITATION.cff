@@ -6,7 +6,7 @@ license: MIT
 authors:
   - family-names: Moore
     given-names: Scott
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-23"
 repository-code: "https://github.com/somoore/The-Alias-Problem"
 keywords:
@@ -29,4 +29,4 @@ preferred-citation:
   year: 2026
   version: "0.1.0"
   notes: "Research preview"
-  url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper.pdf"
+  url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/v0.1.0/paper.pdf"

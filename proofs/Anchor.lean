@@ -47,7 +47,7 @@ private theorem member {xs : List Nat} {x : Nat} (h : x ∈ xs) :
 private theorem sum_mono {xs ys : List Nat} (h : ys.Sublist xs) : ys.sum ≤ xs.sum := by
   induction h with
   | slnil => exact Nat.le_refl _
-  | cons _ _ ih | cons₂ _ _ ih => simp only [List.sum_cons]; omega
+  | cons _ _ ih | cons_cons _ _ ih => simp only [List.sum_cons]; omega
 
 structure Instance where
   values : List Nat
@@ -105,7 +105,7 @@ private theorem omitted {xs ys : List Nat} (hs : ys.Sublist xs) (hx : xs.Sublist
     have bound := (ih ((List.Sublist.cons a (List.Sublist.refl _)).trans hx)).1
     simp only [gain, List.map_cons, List.sum_cons] at *
     omega
-  | cons₂ a h ih =>
+  | cons_cons a h ih =>
     obtain ⟨bound, strict⟩ := ih ((List.Sublist.cons a (List.Sublist.refl _)).trans hx)
     simp only [gain, List.map_cons, List.sum_cons] at *
     omega
@@ -133,16 +133,16 @@ theorem maximum {xs : List Nat} (hx : xs.Sublist I.values) (b : Bool) :
     unfold cost value
     rw [← I.full xs]
     cases z
-    · simp only [Bool.false_eq_true, if_false]; omega
+    · simp only [Bool.false_eq_true, ite_false]; omega
     · have hb := hz rfl
-      simp only [if_true, hb, true_and] at price ⊢
+      simp only [ite_true, hb, true_and] at price ⊢
       split <;> omega
   · by_cases h : b = true ∧ xs.sum < I.B
     · refine ⟨xs, true, ⟨List.Sublist.refl _, fun _ => h.1, ?_⟩, ?_⟩
-      · simp only [if_true]; omega
+      · simp only [ite_true]; omega
       · simp [cost, value, h, I.full]
     · refine ⟨xs, false, ⟨List.Sublist.refl _, by simp, ?_⟩, ?_⟩
-      · simp only [Bool.false_eq_true, if_false]; omega
+      · simp only [Bool.false_eq_true, ite_false]; omega
       · simp [cost, value, h, I.full]
 
 def threshold (q : Nat) := I.scale * (q * I.D + I.B)
@@ -166,17 +166,17 @@ theorem threshold_iff {xs : List Nat} (hx : xs.Sublist I.values) (b : Bool)
       have := Nat.le_mul_of_pos_left (I.B + 1) (show I.W > 0 from Nat.succ_pos _)
       unfold D
       omega
-    simp only [Bool.false_eq_true, false_and, if_false, Nat.add_zero, size,
+    simp only [Bool.false_eq_true, false_and, ite_false, Nat.add_zero, size,
       Nat.succ_mul, Nat.mul_le_mul_left_iff hp]
     rw [iff_false]
     omega
   | true =>
     simp at size
-    simp only [size, true_and, and_self]
+    simp only [size, true_and]
     by_cases h : xs.sum < I.B
-    · rw [if_pos h, extra, ← Nat.mul_add, Nat.mul_le_mul_left_iff hp]
+    · rw [ite_eq_left h, extra, ← Nat.mul_add, Nat.mul_le_mul_left_iff hp]
       omega
-    · rw [if_neg h, Nat.add_zero, Nat.mul_le_mul_left_iff hp]
+    · rw [ite_eq_right h, Nat.add_zero, Nat.mul_le_mul_left_iff hp]
       omega
 
 -- After eliminating fixed choices, the two feasible families have this same
@@ -235,7 +235,7 @@ private theorem pick_sub (as : List Nat) (bs : List Bool) : (pick as bs).Sublist
     | cons b bs =>
       cases b
       · exact List.Sublist.cons a (ih bs)
-      · exact List.Sublist.cons₂ a (ih bs)
+      · exact List.Sublist.cons_cons a (ih bs)
 
 private theorem back {as xs : List Nat} (h : xs.Sublist as) :
     ∃ bs : List Bool, bs.length = as.length ∧ pick as bs = xs := by
@@ -244,7 +244,7 @@ private theorem back {as xs : List Nat} (h : xs.Sublist as) :
   | cons _ _ ih =>
     obtain ⟨bs, len, eq⟩ := ih
     exact ⟨false :: bs, by simp [len], eq⟩
-  | cons₂ _ _ ih =>
+  | cons_cons _ _ ih =>
     obtain ⟨bs, len, eq⟩ := ih
     exact ⟨true :: bs, by simp [len], by simpa [pick] using eq⟩
 

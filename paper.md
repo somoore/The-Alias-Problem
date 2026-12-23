@@ -4,7 +4,7 @@
 
 Scott Moore · Research preview 0.1.0 · 23 December 2026
 
-[Download PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper.pdf) · [LaTeX source](paper.tex) · [Citation](CITATION.cff)
+[Download PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation](CITATION.cff)
 
 My background in automated reasoning and formal verification at AWS shaped the question behind this independent research. When two AI agents share a credential, what would let me prove which agent made a call and whose authority it used?
 
@@ -346,17 +346,15 @@ Identical starts need zero calls. With two disjoint 12-domain starts covering 24
 
 ## 13 · What the checks establish
 
-Run these commands in the repository with Lean 4.19.0 and Python 3.10 or later. Both use only their standard libraries.
+The original PDF uses [v0.1.0](https://github.com/somoore/The-Alias-Problem/tree/v0.1.0) and Lean 4.19.0. For the current checkout, use Lean 4.37.1, Make and Python 3.10 or later. Run this from the repository root.
 
 ~~~sh
-for f in Alias Anchor Sweep Replay; do
-  lean -DwarningAsError=true "$f.lean" || exit 1
-done
-lean --run Alias.lean
-python3 checks.py
+make verify
 ~~~
 
-**Receipts**  Use `lean --run Alias.lean model.txt` for a custom model. Try two lines, `1 2 0 11` and `1 2 1 11`. Use spaces, 1 to 64 rows and 1 to 32 fields per row with equal widths. The file limit is 64 KiB. Theorems 1 and 2 and the binary solver are checked on typed inputs. Parsing and display are outside these proofs.
+See the [proof index](RESEARCH.md) for the scope of each check.
+
+**Receipts**  Use `lean --run proofs/Alias.lean model.txt` for a custom model. Try two lines, `1 2 0 11` and `1 2 1 11`. Use spaces, 1 to 64 rows and 1 to 32 fields per row with equal widths. The file limit is 64 KiB. Theorems 1 and 2 and the binary solver are checked on typed inputs. Parsing and display are outside these proofs.
 
 **A · Reciprocal weights**  In `Anchor.lean`, `from_subset_sum` checks padding, the integer form of the unit-budget support problem and both decision families. `maximum` checks attainability. NP membership, source hardness, the continuous endpoint argument, bit complexity and the second construction are paper arguments.
 

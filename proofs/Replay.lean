@@ -126,7 +126,7 @@ theorem neighbor (diff : ∃ i j, s.start i ≠ s.start j) (h : s.Reach t x) :
 
 /-- A path whose endpoints and intermediate vertices have been observed. -/
 inductive Path (s : Study D I) (S : Mask D → Prop) (t : Nat) : Mask D → Mask D → Prop
-  | edge {x y} : S x → S y → s.Edge t x y → Path s S t x y
+  | edge {x y : Mask D} : S x → S y → s.Edge t x y → Path s S t x y
   | trans {a b c} : Path s S t a b → Path s S t b c → Path s S t a c
 
 variable {S : Mask D → Prop}
@@ -232,7 +232,7 @@ theorem high_completion (cut : s.Cutoff S f B H) :
     intro v r sv lt hv
     have ex : ∃ u, mem (s.context v) u := ⟨v,sv,rfl,r,lt,hv⟩
     dsimp only [label]
-    rw [dif_pos ex]
+    rw [dite_eq_left ex]
     obtain ⟨su,eq,a,al,ha⟩ := Classical.choose_spec ex
     exact Classical.byContradiction fun ne =>
       cut.2.1 (max r a) (by omega) ⟨_,_,hv.mono (by omega),ha.mono (by omega),sv,su,eq.symm,ne⟩

@@ -1,6 +1,6 @@
 import Std
 
-/- The Alias Problem. Lean 4.19, standard library only.
+/- The Alias Problem. Lean 4.37.1, standard library only.
    The receipt encoder sees the broker's input, never the selected failure pattern. -/
 namespace Alias
 
@@ -200,7 +200,7 @@ def admitted (rows : List Row) (cs : List Nat) (r : Row) (z : Report) : Prop :=
 
 theorem check_correct (rows : List Row) (cs : List Nat) (send : Encoder) :
     check rows cs send = none ↔ Identifies Row.agent (admitted rows cs) (send ∘ Row.input) := by
-  simp only [check,List.findSome?_eq_none_iff,Option.map_eq_none,List.find?_eq_none,
+  simp only [check,List.findSome?_eq_none_iff,Option.map_eq_map,Option.map_eq_none_iff,List.find?_eq_none,
              collision,Bool.and_eq_true,bne_iff_ne,beq_iff_eq,overlap_iff]
   constructor
   · rintro no r s z ⟨hr,p⟩ ⟨hs,q⟩ e
@@ -269,14 +269,14 @@ private theorem imposed (t : Table V) (u v : V) (g : Paint V) :
     · simp [ab,Represents]
       rintro f rfl
       simp [paint,hx,hy,ab]
-  · simp only [if_neg e,Represents,Option.some.injEq,exists_eq_left']
+  · simp only [ite_eq_right e,Represents,Option.some.injEq,exists_eq_left']
     constructor
     · rintro ⟨f,rfl⟩
       let d := !(a ^^ b)
       let f' := fun k => if k = y then f x ^^ d else f k
       have eq : paint (link t x y a b) f = paint t f' := by
         funext i
-        by_cases k : (t i).1 = y <;> simp [paint,link,k,f',d,Bool.xor_assoc]
+        by_cases k : (t i).1 = y <;> simp [paint,link,k,f',d]
       refine ⟨⟨f',eq⟩,?_⟩
       rw [eq]
       simp only [paint,hx,hy,parity]
@@ -286,7 +286,7 @@ private theorem imposed (t : Table V) (u v : V) (g : Paint V) :
       refine ⟨f,?_⟩
       funext i
       by_cases k : (t i).1 = y
-      · simp [paint,link,k,ne,Bool.xor_assoc]
+      · simp [paint,link,k,ne]
       · simp [paint,link,k]
 
 def solve : List (V × V) → Option (Table V)
@@ -308,7 +308,7 @@ theorem solve_correct (es : List (V × V)) (g : Paint V) :
     cases h : solve es with
     | none => simp [Represents]
     | some t =>
-      simp only [Option.some_bind, imposed]
+      simp only [Option.bind_some, imposed]
       simp [Represents]
 
 end Elimination
@@ -472,7 +472,7 @@ def parseLine (s : String) : Except String (Row × Nat) := do
 
 def parse (txt : String) : Except String (List Row × List Nat) := do
   if txt.utf8ByteSize > 65536 then throw "Use a model of at most 64 KiB."
-  let lines := ((txt.splitOn "\n").map String.trim).filter (· != "")
+  let lines := ((txt.splitOn "\n").map (·.trimAscii.toString)).filter (· != "")
   if lines.isEmpty || lines.length > 64 then throw "Use 1 to 64 rows."
   let rs ← lines.mapM parseLine
   let n := (rs.head?.map Prod.snd).getD 0
@@ -509,4 +509,4 @@ def main (args : List String) : IO UInt32 := do
     catch _ =>
       IO.eprintln "Could not read the model."
       return (2 : UInt32)
-  | _ => IO.eprintln "Usage: lean --run Alias.lean [model.txt]"; return (2 : UInt32)
+  | _ => IO.eprintln "Usage: lean --run proofs/Alias.lean [model.txt]"; return (2 : UInt32)

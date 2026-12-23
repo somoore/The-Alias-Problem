@@ -27,7 +27,7 @@ jobs:
           fi
   publish:
     needs: verify
-    if: github.repository == 'somoore/The-Alias-Problem' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Publish verified research preview v0.1.0'
+    if: github.repository == 'somoore/The-Alias-Problem' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Port proofs to Lean 4.37.1 and check against v0.1.0 statements'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -39,6 +39,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.0 paper.pdf --target "$GITHUB_SHA" --prerelease \
-            --title 'The Alias Problem · Research preview 0.1.0' \
-            --notes "Run make verify with Lean 4.19.0, Python 3.10+ and Make. See [proof scope](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/RESEARCH.md) for the distinction between formal results and paper arguments."
+          gh release create v0.2.0 paper/paper.pdf --target "$GITHUB_SHA" --prerelease \
+            --title 'The Alias Problem · Lean 4.37.1 (v0.2.0)' \
+            --notes "Run make verify with Lean 4.37.1, Python 3.10+ and Make. All 82 proof terms are checked against the v0.1.0 types. The attached paper is unchanged from v0.1.0. See [proof scope](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/RESEARCH.md) for the distinction between formal results and paper arguments."
