@@ -6,9 +6,9 @@ My background in automated reasoning and formal verification at AWS got me think
 
 Two systems can agree on the two possible callers in every report. If the broker and reviewer share the same ordered pair, one trusted bit settles who called. If that pair can change after dispatch, the broker may need enough bits to name any agent in the system.
 
-The [research preview](paper.pdf) shows why identifying the caller can still leave the grant in doubt. It also asks which evidence to keep and how many replays it takes to find a change in attribution.
+The [research preview](paper.md) shows why identifying the caller can still leave the grant in doubt. It also asks which evidence to keep and how many replays it takes to find a change in attribution.
 
-[Cite this work](CITATION.cff) · [Run the checks](checks.py)
+[Download PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper.pdf) · [Cite this work](CITATION.cff) · [Run the checks](checks.py)
 
 Lean proofs for [identity](Alias.lean), [hardness reduction](Anchor.lean), [selection](Sweep.lean) and [replay](Replay.lean)
 
