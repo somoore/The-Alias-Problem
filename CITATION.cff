@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite the research preview when referring to the results and the software version when using the Lean implementation."
+title: "The Alias Problem"
+type: software
+authors:
+  - family-names: Moore
+    given-names: Scott
+version: "0.1.0"
+date-released: "2026-12-23"
+repository-code: "https://github.com/somoore/The-Alias-Problem"
+keywords:
+  - agent-identity
+  - delegated-authority
+  - automated-reasoning
+  - ai-agents
+  - ai-security
+  - formal-verification
+  - lean4
+  - graph-coloring
+  - information-theory
+  - identifiability
+preferred-citation:
+  type: unpublished
+  title: "The Alias Problem. AI agent identity under delegated authority"
+  authors:
+    - family-names: Moore
+      given-names: Scott
+  year: 2026
+  version: "0.1.0"
+  notes: "Research preview"
+  url: "https://github.com/somoore/The-Alias-Problem/blob/main/paper.pdf"
