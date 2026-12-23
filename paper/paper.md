@@ -2,13 +2,13 @@
 
 ## AI agent identity under delegated authority
 
-Scott Moore · Research preview 0.1.0 · 23 December 2026
+Scott Moore · Research preview 0.1.1 · 23 December 2026
 
 [Download PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX source](paper.tex) · [Citation](../CITATION.cff)
 
-My background in automated reasoning and formal verification at AWS shaped the question behind this independent research. When two AI agents share a credential, what would let me prove which agent made a call and whose authority it used?
+When two agents use the same credential, what evidence would let me identify the caller? If I can identify the caller, can I also tell which grant authorized the call?
 
-**Abstract**  Two systems can show the same two candidates for every report, yet one needs a single extra bit and the other can require a full agent identifier. We propose NP-completeness proofs for two open selection cases, give an $`O(n\log n)`$ algorithm for single selection with unit charges, and derive the exact worst-case number of replays needed to detect a change in attribution.
+**Abstract**  Two systems can show the same two candidates for every report, yet one needs a single extra bit and the other can require a full agent identifier. I propose NP-completeness proofs for two open selection cases, give an $`O(n\log n)`$ algorithm for single selection with unit charges, and derive the exact worst-case number of replays needed to detect a change in attribution.
 
 ### A small example
 
@@ -346,13 +346,13 @@ Identical starts need zero calls. With two disjoint 12-domain starts covering 24
 
 ## 13 · What the checks establish
 
-The original PDF uses [v0.1.0](https://github.com/somoore/The-Alias-Problem/tree/v0.1.0) and Lean 4.19.0. For the current checkout, use Lean 4.37.1, Make and Python 3.10 or later. Run this from the repository root.
+Use Lean 4.37.1, Make and Python 3.10 or later. Run this from the repository root.
 
 ~~~sh
 make verify
 ~~~
 
-See the [proof index](../RESEARCH.md) for the scope of each check.
+The verifier checks each of the 82 proofs against the statement recorded in v0.1.0. It rejects dependencies outside `propext`, `Quot.sound` and `Classical.choice`. This comparison uses the current definitions. See the [proof index](../RESEARCH.md) for the scope of each check.
 
 **Receipts**  Use `lean --run proofs/Alias.lean model.txt` for a custom model. Try two lines, `1 2 0 11` and `1 2 1 11`. Use spaces, 1 to 64 rows and 1 to 32 fields per row with equal widths. The file limit is 64 KiB. Theorems 1 and 2 and the binary solver are checked on typed inputs. Parsing and display are outside these proofs.
 
@@ -368,7 +368,7 @@ This independent preview uses synthetic examples only. AI assisted with writing,
 
 ## 14 · What would change the answer?
 
-### Three experiments worth sharing
+### Three tests of the model
 
 **1 · Timing**  Zero-error coding [1,5] and signed graphs [2] give the underlying tools. Work on delegation [3] and agent origins [4] motivates testing them here. Publish paired traces with identical candidate sets and different dispatch visibility. Can a proposed receipt still separate every pair of conflicting histories?
 
@@ -376,7 +376,6 @@ This independent preview uses synthetic examples only. AI assisted with writing,
 
 **3 · Replay**  On frozen agent traces, compare replay counts before and after recording a grant choice. Publish the initial transcript and the cheapest intervention changing the answer. Check attribution against separately known dispatches. A pipeline that always names the same wrong agent is perfectly stable under replay.
 
-**Invitation**  I would like to hear about a smaller counterexample, an earlier proof, or a real delegation rule that breaks one of these assumptions. Each would change what we should ask a system to record.
 
 ### References
 

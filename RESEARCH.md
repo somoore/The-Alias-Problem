@@ -4,19 +4,17 @@
 
 ## What I think is new
 
-Say I’m looking at a report that lists Ash and Bea. A receipt says the first agent made the call. If the broker saw Ash and Bea in that order, I have my answer. If it saw Bea and Cy and the list changed later, that same receipt can point to Bea.
+The graph coloring argument in §3 is standard. The question I wanted to answer was whether the candidate sets in an audit log tell me how much information the broker needed to record. Theorem 1 gives two systems with identical candidate sets and different answers.
 
-That’s why I care about the order of events. I can have the full list of possible callers for every report and still get the logging requirement wrong.
-
-I’ve tried to separate the results I’m proposing from the work they build on. I’d be interested in earlier proofs under the same assumptions, especially for the two selection problems in §6.
+The selection results depend on how we charge for a failure. In §§6–8, any positive increase costs $1/d_i$ against the budget. In §§9–10 it costs one unit. That distinction matters if you’re trying to apply either result to a logging system.
 
 | Established work | What I used it for |
 | --- | --- |
-| [Witsenhausen](https://ieeexplore.ieee.org/document/1055607/) connects zero-error coding to graph coloring. [Charpenay et al.](https://doi.org/10.3390/e26040338) study side information design. | Hold each report’s candidate set fixed and vary what the issuer can see. The minimum alphabet changes from 2 to n under unrestricted drift. The coloring criterion is established mathematics. |
+| [Witsenhausen](https://ieeexplore.ieee.org/document/1055607/) connects zero-error coding to graph coloring. [Charpenay et al.](https://doi.org/10.3390/e26040338) study side information design. | Hold each report’s candidate set fixed and vary what the issuer can see. The minimum alphabet size changes from $2$ to $n$ under unrestricted drift. The coloring criterion is established mathematics. |
 | [Harary](https://doi.org/10.1307/mmj/1028989917) gives the signed graph balance framework. | Apply parity constraints to roster order. For finite rows with wildcard fields, the solver constructs a bit assignment or establishes impossibility. |
 | The [delegation](https://arxiv.org/abs/2606.09692) and [origin](https://arxiv.org/abs/2612.35142) papers motivate separate attribution targets. | Ask whether the same receipt separates conflicting grants as well as conflicting callers. Section 5 gives a counterexample to inferring the grant from the caller alone. |
 | [Lhomme et al., §5](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf) leave two continuous cardinality cases open for reciprocal weights. | I use the same reduction to argue that both decision problems are NP-complete. Any positive increase pays the full reciprocal charge. The argument does not cover proportional charging or establish general hardness of attribution. |
-| [Bertsimas and Sim](https://doi.org/10.1007/s10107-003-0396-4) provide the budgeted uncertainty background. | For single selection with unit charges, maintain the best p items through threshold changes. The proposed running time counts exact comparisons and arithmetic operations. |
+| [Bertsimas and Sim](https://doi.org/10.1007/s10107-003-0396-4) provide the budgeted uncertainty background. | For single selection with unit charges, maintain the best $p$ items through threshold changes. The proposed running time counts exact comparisons and arithmetic operations. |
 | The replay argument uses connected components and indistinguishable completions. | With frozen deterministic replies and reusable masks, a cutoff from the existing transcript gives an exact worst-case count of additional calls. Computing the masks can still take exponential work. |
 
 ## Theorem-to-proof index
@@ -41,7 +39,7 @@ Run `make verify` with Lean 4.37.1, Make and Python 3.10+. I kept the [original 
 
 The verifier compiles temporary copies with warnings treated as errors. It asks Lean for the axioms behind each theorem and fails on dependencies outside `propext`, `Quot.sound` and `Classical.choice`. Lean 4.37.1 reports a dependency on `Classical.choice` for 28 more theorems than 4.19.0 did. Both versions already use all three axioms.
 
-I also wanted to catch a proof that compiles because someone made its statement easier. For each of the 82 theorems, the verifier asks Lean to use the new proof at the [old type](proofs/v0.1.0-types.json). I recorded those types with `#check @name` on 4.19.0, using full names, explicit arguments, typed lambda binders and field notation turned off. I removed private module prefixes and replaced unused lambda names with underscores. The test uses the current definitions, so a reviewer still needs to check changes to the underlying model.
+To catch weakened statements, the verifier checks each of the 82 proofs against its [original type](proofs/v0.1.0-types.json). I recorded those types with `#check @name` on 4.19.0, using full names, explicit arguments, typed lambda binders and field notation turned off. I removed private module prefixes and replaced unused lambda names with underscores. The test uses the current definitions, so a reviewer still needs to check changes to the underlying model.
 
 The three receipt examples test shared order, reversed order and uncertainty. The Python checks require 22,560 normalized decisions, 2,774 source instances per construction, 29,162 sweep cases and 34,749 replay transcripts. These finite comparisons can expose errors in the examples and algorithms. They cannot establish the general claims.
 

@@ -12,7 +12,7 @@
 \hypersetup{colorlinks=true,urlcolor=lagoon,linkcolor=lagoon,pdftitle={The Alias Problem. AI agent identity under delegated authority},pdfauthor={Scott Moore},pdfsubject={AI agent identity}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\bfseries\small\color{ink}THE ALIAS PROBLEM}
-\fancyhead[R]{\sffamily\small\color{muted}AGENT IDENTITY\quad / \quad 0.1.0}
+\fancyhead[R]{\sffamily\small\color{muted}AGENT IDENTITY\quad / \quad 0.1.1}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .6pt\hfill}}
 \fancyfoot[L]{\sffamily\small\color{muted}Scott Moore\quad / \quad Research preview\quad / \quad 23 December 2026}
 \fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
@@ -41,9 +41,9 @@
 {\sffamily\bfseries\fontsize{31}{33}\selectfont The Alias Problem\par}
 {\sffamily\fontsize{17}{19}\selectfont\color{muted}AI agent identity under delegated authority\par}
 \vspace{4pt}
-My background in automated reasoning and formal verification at AWS shaped the question behind this independent research. When two AI agents share a credential, what would let me prove which agent made a call and whose authority it used?
+When two agents use the same credential, what evidence would let me identify the caller? If I can identify the caller, can I also tell which grant authorized the call?
 
-\note{Abstract}{Two systems can show the same two candidates for every report, yet one needs a single extra bit and the other can require a full agent identifier. We propose NP-completeness proofs for two open selection cases, give an $O(n\log n)$ algorithm for single selection with unit charges, and derive the exact worst-case number of replays needed to detect a change in attribution.}
+\note{Abstract}{Two systems can show the same two candidates for every report, yet one needs a single extra bit and the other can require a full agent identifier. I propose NP-completeness proofs for two open selection cases, give an $O(n\log n)$ algorithm for single selection with unit charges, and derive the exact worst-case number of replays needed to detect a change in attribution.}
 
 \sub{A small example}
 A broker routes a call from one of two agents. It knows the pair in order and which slot sent the call. The reviewer receives one of three reports. Each report gives exactly the same candidates in both systems.
@@ -339,15 +339,11 @@ If its context costs $H$, both vertices are roots and that context directly witn
 \sm{Identical starts need zero calls. With two disjoint 12-domain starts covering 24 unit-price domains, full budget and no history, $2^{24}$ interventions yield just $2^{12}+2^{12}-1=8{,}191$ final masks. The count can still be exponential. This theorem measures calls, independently of the computation needed to find them.}
 
 \sect{13}{What the checks establish}{REPRODUCTION}
-Run these commands in the repository with Lean 4.19.0 and Python 3.10 or later. Both use only their standard libraries.
+Run \code{make verify} from the repository root with Lean 4.37.1, Make and Python 3.10 or later. The report in \code{verification.txt} lists the proofs and finite checks.
 
-{\small\ttfamily for f in Alias Anchor Sweep Replay\string; do\\
-\quad lean -DwarningAsError=true "\$f.lean" || exit 1\\
-done\\
-lean -{}-run Alias.lean\\
-python3 checks.py\par}
+The verifier checks each of the 82 proofs against the statement recorded in v0.1.0. It rejects dependencies outside \code{propext}, \code{Quot.sound} and \code{Classical.choice}. This comparison uses the current definitions.
 
-\tagg{Receipts}Use \code{lean -{}-run Alias.lean model.txt} for a custom model. Try two lines, \code{1 2 0 11} and \code{1 2 1 11}. Use spaces, 1 to 64 rows and 1 to 32 fields per row with equal widths. The file limit is 64 KiB. Theorems 1 and 2 and the binary solver are checked on typed inputs. Parsing and display are outside these proofs.
+\tagg{Receipts}Use \code{lean -{}-run proofs/Alias.lean model.txt} for a custom model. Try two lines, \code{1 2 0 11} and \code{1 2 1 11}. Use spaces, 1 to 64 rows and 1 to 32 fields per row with equal widths. The file limit is 64 KiB. Theorems 1 and 2 and the binary solver are checked on typed inputs. Parsing and display are outside these proofs.
 
 \tagg{A \quad Reciprocal weights}In \code{Anchor.lean}, \code{from\_subset\_sum} checks padding, the integer form of the unit-budget support problem and both decision families. \code{maximum} checks attainability. NP membership, source hardness, the continuous endpoint argument, bit complexity and the second construction are paper arguments.
 
@@ -360,14 +356,13 @@ python3 checks.py\par}
 \sm{This independent preview uses synthetic examples only. AI assisted with writing, proofs and code. No external peer review or claim of priority is implied.}
 
 \sect{14}{What would change the answer?}{RESEARCH DIRECTIONS}
-\sub{Three experiments worth sharing}
+\sub{Three tests of the model}
 \tagg{1 \quad Timing}Zero-error coding [1,5] and signed graphs [2] give the underlying tools. Work on delegation [3] and agent origins [4] motivates testing them here. Publish paired traces with identical candidate sets and different dispatch visibility. Can a proposed receipt still separate every pair of conflicting histories?
 
 \tagg{2 \quad Evidence value}A useful benchmark would collect pairs of grants that differ in exactly one permission. Score each observation by the pairs it separates. If two records always separate the same pair, adding their counts double-counts that benefit. Compare the additive sweep to explicit coverage on these cases. The hardness result concerns a particular support price and gives no general hardness claim for attribution.
 
 \tagg{3 \quad Replay}On frozen agent traces, compare replay counts before and after recording a grant choice. Publish the initial transcript and the cheapest intervention changing the answer. Check attribution against separately known dispatches. A pipeline that always names the same wrong agent is perfectly stable under replay.
 
-\note{Invitation}{I would like to hear about a smaller counterexample, an earlier proof, or a real delegation rule that breaks one of these assumptions. Each would change what we should ask a system to record.}
 
 \sub{References}
 {\footnotesize\setlength{\parskip}{3pt}

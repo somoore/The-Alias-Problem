@@ -1,21 +1,48 @@
 # The Alias Problem
 
-If two agents use my credentials to call the same tool, what would I need to log to prove which one made the call? And if I can answer that, do I know which grant it used?
+If two agents use my credentials to call the same tool, what would I have to log to prove which one made the call?
 
-I started working on this because of my background in automated reasoning and formal verification at AWS. The part that caught my attention was how much depends on what the broker knew **when it issued the receipt**. You can keep the same two names in every report and still go from needing one bit to needing a full agent ID.
+I kept coming back to one case. The audit log narrows the call down to two agents. Is one extra bit enough?
 
-[Read the paper](paper/paper.md) · [Download the PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [Research notes and proof index](RESEARCH.md)
+[Paper](paper/paper.md) · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [Proof index and related work](RESEARCH.md)
 
-## Run it locally
+## Two candidates, one bit?
 
-With [elan](https://github.com/leanprover/elan), Make and Python 3.10+ installed, run the following from the repository root.
+Suppose a broker sees an ordered pair of agents and knows which one sent the request. It records a receipt before it knows which report will survive. There are $n \ge 2$ agents, and every ordered pair of distinct agents is possible.
 
-```sh
-make verify
+If the reviewer sees the same ordered pair, the broker can record the caller’s slot. Now allow the report to change to any ordered pair containing the caller. Either way, a report $(i,j)$ leaves exactly the same two candidates.
+
+Let $b$ be the minimum number of extra bits in a fixed-length receipt that always identifies the caller. [Theorem 1](proofs/Alias.lean#L103) gives
+
+```math
+b_{\mathrm{fixed}}=1,\qquad
+b_{\mathrm{drift}}=\lceil\log_2 n\rceil.
 ```
 
-This uses Lean 4.37.1 and writes the results to `verification.txt`. For just the three examples, run `lean --run proofs/Alias.lean`.
+Here’s why the second case needs that many bits. Pick one dispatch for each caller. For any two callers $i$ and $j$, both dispatches could produce the report $(i,j)$. Their receipts must differ. That holds for every pair, so the broker needs at least $n$ distinct symbols. Sending the caller’s index attains the bound.
 
-The PDF describes the [original 4.19.0 release](https://github.com/somoore/The-Alias-Problem/tree/v0.1.0). The [mobile copy](paper/paper.md) has the current commands.
+This counts only the payload. I assume the broker knows who called and the receipt is already bound to the right request. Even if I know who called, I may still have [two possible grants](paper/paper.md#05--whose-authority-did-ash-use).
+
+## The general case
+
+For a history $h$, write $x(h)$ for what the broker sees, $a(h)$ for the caller and $R(h)$ for the possible reports. Two histories conflict when
+
+```math
+a(h)\ne a(k) \quad\text{and}\quad R(h)\cap R(k)\ne\varnothing.
+```
+
+Build a graph $G$ on broker inputs. For every conflicting pair, join $x(h)$ and $x(k)$. A receipt function $g$ identifies the caller exactly when it gives conflicting inputs different symbols.
+
+```math
+\{x,y\}\in E(G) \Rightarrow g(x)\ne g(y).
+```
+
+A loop makes identification impossible. Otherwise, for a finite graph with at least one vertex, the smallest receipt alphabet has size $\chi(G)$. One bit suffices exactly when the graph is bipartite. This is the [zero-error coding](https://ieeexplore.ieee.org/document/1055607/) argument behind [Theorem 2](proofs/Alias.lean#L18).
+
+## Reproduce the results
+
+Run `make verify` from the repository root with [elan](https://github.com/leanprover/elan), Make and Python 3.10+. The repository pins Lean 4.37.1.
+
+The [verifier](verify.py) checks all 82 proofs against their original statements, audits their axioms and runs the [experiments](experiments/checks.py). It writes `verification.txt`. To see just the three receipt examples, run `lean --run proofs/Alias.lean`.
 
 [Citation](CITATION.cff) · [MIT license](LICENSE) © 2026 Scott Moore
