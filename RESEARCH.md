@@ -1,6 +1,6 @@
 # Research contributions
 
-**Selection.** Can I choose exactly $p$ records under a worst-case cost budget? The paper studies additive costs with a specific price for activating each increase. It proposes one reduction for two reciprocal-weight questions, a near-uniform dyadic construction and a faster sweep for a separate unit-charge case. The [priority review](paper/priority.md) traces the earlier budget-gap argument and the remaining uncertainty. Cost alone cannot tell me which records distinguish callers.
+**Selection.** Can I choose exactly $`p`$ records under a worst-case cost budget? The paper studies additive costs with a specific price for activating each increase. It proposes one reduction for two reciprocal-weight questions, a near-uniform dyadic construction and a faster sweep for a separate unit-charge case. The [priority review](paper/priority.md) traces the earlier budget-gap argument and the remaining uncertainty. Cost alone cannot tell me which records distinguish callers.
 
 **Identity.** The conflict graph and signed balance criterion come from [zero-error coding](https://doi.org/10.3390/e26040338) and [signed graphs](https://doi.org/10.1307/mmj/1028989917). I keep every report’s candidate set fixed and vary what can survive dispatch. The example shows how that changes the receipt size. The solver finds a one-bit code when one exists.
 
@@ -39,7 +39,7 @@ Links point to Lean declarations in this revision. Each row states the boundary 
 | Identity §5, delegation | [Generic criterion](proofs/Alias.lean#L18) | Paper example. No end-to-end verification of a broker or grant log. |
 | Selection §§1–2, Theorem 1 | [maximum](proofs/Anchor.lean#L125), [unit_iff](proofs/Anchor.lean#L208), [single_iff](proofs/Anchor.lean#L339), [coupled_iff](proofs/Anchor.lean#L360), [from_subset_sum](proofs/Anchor.lean#L414) | Integer reduction, padding and attainability. Source hardness, NP membership, endpoint argument and bit complexity are paper arguments. |
 | Selection §3, dyadic proposition | [Finite checks](experiments/checks.py#L93) | Paper proof only. |
-| Selection §§4–5, Theorem 2 | [threshold](proofs/Sweep.lean#L92), [clipped](proofs/Sweep.lean#L136), [endpoints](proofs/Sweep.lean#L190), [exchange](proofs/Sweep.lean#L223), [repaired](proofs/Sweep.lean#L253), [exchangeBound](proofs/Sweep.lean#L288) | Natural-number identities and $p+n$ swaps on abstract traces. The tighter $n$ bound, rational extension, trace realization and runtime are paper arguments. |
+| Selection §§4–5, Theorem 2 | [threshold](proofs/Sweep.lean#L92), [clipped](proofs/Sweep.lean#L136), [endpoints](proofs/Sweep.lean#L190), [exchange](proofs/Sweep.lean#L223), [repaired](proofs/Sweep.lean#L253), [exchangeBound](proofs/Sweep.lean#L288) | Natural-number identities and $`p+n`$ swaps on abstract traces. The tighter $`n`$ bound, rational extension, trace realization and runtime are paper arguments. |
 | Replay §§1–2, Theorem 1 | [neighbor](proofs/Replay.lean#L100), [connected](proofs/Replay.lean#L141), [upper_bound](proofs/Replay.lean#L205), [exact_certificate](proofs/Replay.lean#L290), [identical](proofs/Replay.lean#L306), [access_iff](proofs/Replay.lean#L312) | Witness sufficiency and necessity on a completion. The paper supplies finite counting and the adaptive transcript argument. |
 
 ## Open questions

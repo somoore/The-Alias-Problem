@@ -14,9 +14,9 @@ Two copies of the same incident are missing different records. Which additional 
 
 Let $`a,b,c`$ denote three evidence sources. A mask lists missing sources. Start at $`\{a\}`$ and $`\{b\}`$. Each additional loss costs one unit, and the budget is one. The reachable masks are
 
-$$
+```math
 \{a\},\quad\{b\},\quad\{a,b\},\quad\{a,c\},\quad\{b,c\}.
-$$
+```
 
 Suppose $`\{a\}`$ returned Ash and $`\{a,b\}`$ returned Bea. Query only $`\{b\}`$. If its answer differs from Ash, the starts already disagree. Otherwise remove $`b`$ from both versions. The first becomes $`\{a,b\}`$, the second remains $`\{b\}`$, and the answers disagree at cost one.
 
@@ -32,10 +32,12 @@ Given a nonnegative integer budget $`B`$ and at least two distinct starting mask
 
 **Geometry**  Put $`U=\bigcup_i X_i`$. Define the context and access price
 
-$$
-w(T)=T\setminus U,\qquad
+```math
+\begin{gathered}
+w(T)=T\setminus U, \\
 p(T)=\min_{i:X_i\subseteq T} c(T\setminus X_i)
-$$
+\end{gathered}
+```
 
 with an empty minimum equal to infinity. At threshold $`t`$ take vertices $`p(T)\le t`$. Join two if a common intervention costing at most $`t`$ produces them from two starts.
 
@@ -49,11 +51,12 @@ In each context all roots form a clique at cost $`c(w(T))`$, its lowest possible
 
 Let $`V=\{T:p(T)\le B\}`$. Write $`S\subseteq V`$ for previously measured masks with consistent replies $`y_T`$. Define
 
-$$
-H=\min_{\substack{T,R\in S,\ w(T)=w(R)\\y_T\ne y_R}}
-\max\{p(T),p(R)\},\qquad
+```math
+\begin{gathered}
+H=\min_{\substack{T,R\in S,\ w(T)=w(R)\\y_T\ne y_R}}\max\{p(T),p(R)\}, \\
 Q=\{T\in V\setminus S:p(T)<H\}.
-$$
+\end{gathered}
+```
 
 Take $`H=\infty`$ when the set of conflicts is empty. For finite $`H`$, take a pair attaining it. Its endpoints are connected by price $`H`$, so some edge must disagree by then.
 

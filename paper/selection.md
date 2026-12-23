@@ -24,13 +24,13 @@ Sections 1–3 give the two reductions. Sections 4–5 treat a different, unit-c
 
 Let $`C,c,d`$ be nonnegative rational vectors of length $`n\ge1`$, with $`d_i>0`$. Fix a positive rational budget $`\Gamma`$ and rational threshold $`T`$. Encode all numbers in binary. Choose $`x,y\in\{0,1\}^n`$ before the adversary moves. Does some feasible plan have cost at most $`T`$?
 
-$$
+```math
 F(x,y)=C^\top x+c^\top y+\max_{\delta\in\mathcal U}\delta^\top y,
-$$
+```
 
-$$
+```math
 \mathcal U=\left\{0\le\delta\le d:\sum_{i:\delta_i>0}\frac1{d_i}\le\Gamma\right\}.
-$$
+```
 
 Here $`\delta`$ is real and $`0\le k\le p\le n`$ are integers. The two feasible sets follow [1, Section 2].
 
@@ -52,10 +52,13 @@ Order the selected deviations from largest to smallest. Among all supports of a 
 
 **Construction**  Use one additional item, the anchor. Set
 
-$$
-W=1+\sum_i v_i,\quad D=W(B+1),\quad
-\Gamma=\frac{W+B-1}{D},\quad p=q+1,\quad T=qD+B.
-$$
+```math
+\begin{gathered}
+W=1+\sum_i v_i,\quad D=W(B+1), \\
+\Gamma=\frac{W+B-1}{D}, \\
+p=q+1,\quad T=qD+B.
+\end{gathered}
+```
 
 For each original item take $`d_i=D/v_i`$ and $`c_i=D+v_i-d_i\ge0`$. Set $`d_\star=D/W=B+1`$ and $`c_\star=0`$.
 
@@ -67,9 +70,9 @@ All original increases fit together since they cost $`(W-1)/D`$. Choosing $`q+1`
 
 With the anchor, let $`S`$ be the sum of the $`q`$ selected original values. All selected increases fit exactly when $`S+W\le W+B-1`$, or $`S<B`$. Otherwise an attack including the anchor must forgo a larger deviation, since $`v_i<W`$ for every original. The adversary then takes every selected original and skips the anchor. The exact worst cost is
 
-$$
+```math
 qD+S+(B+1)\mathbf 1_{\{S<B\}}.
-$$
+```
 
 It is at most $`T`$ precisely for $`S=B`$. Equality in the support constraint at $`S=B-1`$ matters.
 
@@ -83,32 +86,39 @@ Example before scaling. For $`(v_1,v_2,v_3)=(1,2,3)`$, $`q=2`$ and $`B=4`$, we g
 
 **Proof**  Use the padded source with $`n=2p`$, $`p=q\ge1`$ and $`1\le B\le\sum_i v_i`$. Before padding, replace target zero by the yes-instance $`((2),2)`$ and targets above the total by the no-instance $`((2),1)`$. There is no anchor. Take the smallest powers of two $`W>\sum v_i`$ and $`N\ge p`$. Define
 
-$$
-U=2^n W,\quad A=8NWU,\quad h_i=(B-1/2-pv_i)/A,
-$$
+```math
+\begin{gathered}
+U=2^n W,\quad A=8NWU, \\
+h_i=(B-1/2-pv_i)/A,
+\end{gathered}
+```
 
-$$
-d_i=p+h_i,\qquad c_i=1+v_i/U-h_i,\qquad
+```math
+\begin{gathered}
+d_i=p+h_i, \\
+c_i=1+v_i/U-h_i, \\
 T=p^2+(B+1/2)/U.
-$$
+\end{gathered}
+```
 
 We have $`|h_i|<pW/A\le1/(8U)`$. Since $`v_i\le W-1`$, both proximity bounds follow. Denominator bit lengths are $`O(n+\log W)`$. For $`p>1`$, any $`p-1`$ charges sum to less than one since $`d_i>p-1`$. For $`p=1`$ the empty support fits.
 
 For $`p`$ uncertain choices summing to $`S`$ in the source, expand the reciprocal charges over those choices exactly.
 
-$$
-\sum_i\frac1{p+h_i}
-=1+\frac{S-B+1/2}{pA}+R,\qquad
+```math
+\begin{gathered}
+\sum_i\frac1{p+h_i}=1+\frac{S-B+1/2}{pA}+R, \\
 R=\sum_i\frac{h_i^2}{p^2(p+h_i)}.
-$$
+\end{gathered}
+```
 
 Indeed $`1/(p+h)=1/p-h/p^2+h^2/(p^2(p+h))`$. Since $`d_i>p/2`$ and $`A\ge8pW^2`$, we obtain $`0\le R<2W^2/A^2\le 1/(4pA)`$. Thus $`S\le B-1`$ gives charge below one by at least $`1/(4pA)`$, while $`S\ge B`$ gives charge above one by at least $`1/(2pA)`$.
 
 With a fixed choice in the single family, at most $`p-1`$ uncertain choices remain. They can all be hit. Each fully increased item costs $`p+1+v_i/U`$, so the total is at least $`p(p+1)>T`$. With all choices uncertain and $`S<B`$ the same bound holds. For $`S\ge B`$, the adversary omits one smallest deviation. The worst cost is
 
-$$
+```math
 p^2+S/U-\min_{i:y_i=1} h_i .
-$$
+```
 
 Its distance from $`p^2+S/U`$ is less than $`1/(8U)`$, so precisely $`S=B`$ passes. In the coupled family add $`p(p+1)`$ to $`T`$ for the fixed choices and use $`x=y`$ to extend every $`y`$. □
 
@@ -126,18 +136,23 @@ Choose $`H\ge\max_i\{C_i,c_i+d_i\}`$. Set $`s_i=H-C_i`$, $`f_i=H-c_i`$, $`g_i=H-
 
 Write $`L_j`$ for the sum of the $`j`$ largest entries, padding nonnegative lists with zeros. For the losses $`d`$ on the selected uncertain items, the threshold argument in robust optimization [3] gives
 
-$$
-L_a(d)=\min_{t\ge0}\left(at+\sum_i(d_i-t)_+\right),\quad r_+=\max(0,r).
-$$
+```math
+\begin{gathered}
+L_a(d)=\min_{t\ge0}\left(at+\sum_i(d_i-t)_+\right), \\
+r_+=\max(0,r).
+\end{gathered}
+```
 
 Each selected loss contributes at most $`t`$ plus its excess. At the $`a`$th largest loss the larger entries and cutoff ties give equality. Use zero if all fit and the maximum loss or zero on an empty list if $`a=0`$.
 
 **Proof of Theorem 2**  Subtract this minimum from the unattacked score. Maximization over plans and over $`t`$ commute. At fixed $`t`$ the uncertain contribution is $`f_i-(d_i-t)_+=\min(f_i,g_i+t)`$. Choose a mode independently per item, then retain the best $`p`$.
 
-$$
-w_i(t)=\max\{s_i,\min(f_i,g_i+t)\},\quad
+```math
+\begin{gathered}
+w_i(t)=\max\{s_i,\min(f_i,g_i+t)\}, \\
 V_p=\max_{t\ge0}\{L_p(w(t))-at\}.
-$$
+\end{gathered}
+```
 
 With $`h_i=\max(s_i,g_i)`$ the score is constant if $`f_i\le h_i`$. Otherwise it rises at slope one from time $`h_i-g_i`$ to $`f_i-g_i`$ and is flat before and after. Between consecutive switches the objective is a maximum of affine subset sums minus $`at`$, hence convex. Zero and the switch times suffice, since the final tail cannot increase.
 

@@ -34,10 +34,12 @@ Let $`A`$ have $`n\ge 2`$ agents. A history $`h=((u,v),s)`$ has distinct agents 
 
 Write $`\mathcal R(h)`$ for the allowed reports. The report alone gives the candidate set $`\mathcal C(z)=\{a(h):z\in\mathcal R(h)\}`$. Identification requires
 
-$$
-z\in\mathcal R(h)\cap\mathcal R(k),\quad f(h)=f(k)
-\quad\Longrightarrow\quad a(h)=a(k).
-$$
+```math
+\begin{gathered}
+z\in\mathcal R(h)\cap\mathcal R(k),\quad f(h)=f(k) \\
+\Longrightarrow\quad a(h)=a(k).
+\end{gathered}
+```
 
 This is a zero-error demand on feasible observations. An impossible observation warrants a model check. It identifies nobody.
 
@@ -91,15 +93,15 @@ A loop rules out any alphabet. Otherwise, for a finite nonempty graph the smalle
 
 Suppose the broker input is $`(r,s)`$, a roster and slot. For every roster, some report admits both slots with distinct callers. Every successful binary code must then take opposite values within each roster. Set $`b_r=g(r,0)`$. Necessarily
 
-$$
+```math
 g(r,s)=s\oplus b_r.
-$$
+```
 
 For an edge from $`(r,s)`$ to $`(t,u)`$ the precise condition becomes
 
-$$
+```math
 b_r\oplus b_t=1\oplus s\oplus u.
-$$
+```
 
 A consistent assignment gives a valid code by substitution. On the multigraph of rosters with one edge per constraint, summing the right sides by XOR around every closed walk must give zero. Necessity follows by cancellation. For sufficiency pick one bit per component and propagate it along paths. The closed-walk condition makes the result path independent.
 
@@ -115,9 +117,9 @@ Each input line supplies two distinct agent IDs, the actual slot, and one or mor
 
 **Solver invariant**  The solver keeps a free component name $`p_v`$ and phase $`d_v`$ for each input $`v`$. After processing an edge set, its valid bit assignments are exactly
 
-$$
+```math
 g(v)=F(p_v)\oplus d_v
-$$
+```
 
 for arbitrary Boolean $`F`$. Initially each vertex names itself and every phase is zero. For an edge inside a component, equal phases are impossible and unequal phases require no change. Between components, the edge fixes the XOR of their two free bits. Substitute one name in terms of the other throughout its component. Every solution admits this substitution and every resulting assignment satisfies the new edge. Induction proves both directions. Setting every remaining free bit to zero recovers one solution.
 
