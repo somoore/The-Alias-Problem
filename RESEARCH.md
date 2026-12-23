@@ -1,21 +1,18 @@
 # Research contributions
 
-[Paper](paper/paper.md) · [References](paper/paper.md#references) · [Experiments](experiments/checks.py)
+[Paper](paper/paper.md) · [References](paper/paper.md#references) · [Experiments](experiments/checks.py) · [Additional checks](experiments/crosscheck.py)
 
-## What I think is new
+## Where the argument differs from earlier work
 
-The graph coloring argument in §3 is standard. The question I wanted to answer was whether the candidate sets in an audit log tell me how much information the broker needed to record. Theorem 1 gives two systems with identical candidate sets and different answers.
+**Receipts.** [Zero-error coding](https://doi.org/10.3390/e26040338) and [signed graph balance](https://doi.org/10.1307/mmj/1028989917) supply the mathematics. My example holds every candidate set fixed and varies which reports can follow a dispatch. It explains why counting names can give the wrong receipt size. The [delegation](https://arxiv.org/abs/2606.09692) and [origin](https://arxiv.org/abs/2612.35142) questions also differ. Two grants can authorize the same caller.
 
-The selection results depend on how we charge for a failure. In §§6–8, any positive increase costs $1/d_i$ against the budget. In §§9–10 it costs one unit. That distinction matters if you’re trying to apply either result to a logging system.
+**Reciprocal weights.** [Lhomme et al., §5](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=9) left W-Con-Car $(p)$ and W-Con-Car $(p,k)$ open. A larger deviation is both cheaper to activate and more damaging. Sorting by decreasing deviation gives an optimal attack on a fixed plan. The difficulty lies in choosing it. The anchor makes the worst cost jump just below the target subset sum. The second construction preserves hardness even with deviations within $2^{-n}$ of $p$, using increasing precision.
 
-| Established work | What I used it for |
-| --- | --- |
-| [Witsenhausen](https://ieeexplore.ieee.org/document/1055607/) connects zero-error coding to graph coloring. [Charpenay et al.](https://doi.org/10.3390/e26040338) study side information design. | Hold each report’s candidate set fixed and vary what the issuer can see. The minimum alphabet size changes from $2$ to $n$ under unrestricted drift. The coloring criterion is established mathematics. |
-| [Harary](https://doi.org/10.1307/mmj/1028989917) gives the signed graph balance framework. | Apply parity constraints to roster order. For finite rows with wildcard fields, the solver constructs a bit assignment or establishes impossibility. |
-| The [delegation](https://arxiv.org/abs/2606.09692) and [origin](https://arxiv.org/abs/2612.35142) papers motivate separate attribution targets. | Ask whether the same receipt separates conflicting grants as well as conflicting callers. Section 5 gives a counterexample to inferring the grant from the caller alone. |
-| [Lhomme et al., §5](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf) leave two continuous cardinality cases open for reciprocal weights. | I use the same reduction to argue that both decision problems are NP-complete. Any positive increase pays the full reciprocal charge. The argument does not cover proportional charging or establish general hardness of attribution. |
-| [Bertsimas and Sim](https://doi.org/10.1007/s10107-003-0396-4) provide the budgeted uncertainty background. | For single selection with unit charges, maintain the best $p$ items through threshold changes. The proposed running time counts exact comparisons and arithmetic operations. |
-| The replay argument uses connected components and indistinguishable completions. | With frozen deterministic replies and reusable masks, a cutoff from the existing transcript gives an exact worst-case count of additional calls. Computing the masks can still take exponential work. |
+**Unit charges.** The [threshold identity](https://doi.org/10.1007/s10107-003-0396-4) is standard. The step I rely on is counting selected flat scores. Each exchange consumes one, and each item can replenish the count at most once. This gives $p+n$ exchanges and linear storage. The comparison with [Theorem 1](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=5) concerns exact arithmetic operations for Any-Car $(p)$. The bound improves when $p^2/\log n$ tends to infinity.
+
+**Replay.** [Graph active learning](https://proceedings.mlr.press/v40/Dasarathy15.html) also queries vertex labels. Here the goal is a cheapest disagreement under a shared intervention. The cutoff is the first price at which two measured masks in the same component disagree. Each non-root mask has a cheaper neighbor. Earlier replies can therefore certify the cutoff without querying every mask tied at that price. The lower bound forces all cheaper unknown masks on one completion.
+
+These are proposed results. The comparisons above do not establish priority.
 
 ## Theorem-to-proof index
 
@@ -33,15 +30,11 @@ Links point to Lean declarations in this revision. Each row states the boundary 
 | §§9–10, Theorem 4 | [threshold](proofs/Sweep.lean#L92), [clipped](proofs/Sweep.lean#L136), [endpoints](proofs/Sweep.lean#L190), [exchange](proofs/Sweep.lean#L223), [repaired](proofs/Sweep.lean#L253), [exchangeBound](proofs/Sweep.lean#L288) | Natural-number identities and modeled exchanges. Rational extension and total runtime are paper arguments. The heap implementation is tested separately. |
 | §§11–12, Theorem 5 | [neighbor](proofs/Replay.lean#L100), [connected](proofs/Replay.lean#L141), [upper_bound](proofs/Replay.lean#L205), [exact_certificate](proofs/Replay.lean#L290), [identical](proofs/Replay.lean#L306), [access_iff](proofs/Replay.lean#L312) | Witness sufficiency and necessity on a completion. The paper supplies finite counting and the adaptive transcript argument. |
 
-## What I checked
+## Verification limits
 
-Run `make verify` with Lean 4.37.1, Make and Python 3.10+. I kept the [original release](https://github.com/somoore/The-Alias-Problem/tree/v0.1.0) available so you can compare the two versions.
+`make verify` checks 82 proofs against their [v0.1.0 types](proofs/v0.1.0-types.json) using current definitions. Changes to definitions still need review. I exported the types with `#check @name` on Lean 4.19.0 using explicit arguments and full names, then normalized private prefixes and unused binders.
 
-The verifier compiles temporary copies with warnings treated as errors. It asks Lean for the axioms behind each theorem and fails on dependencies outside `propext`, `Quot.sound` and `Classical.choice`. Lean 4.37.1 reports a dependency on `Classical.choice` for 28 more theorems than 4.19.0 did. Both versions already use all three axioms.
-
-To catch weakened statements, the verifier checks each of the 82 proofs against its [original type](proofs/v0.1.0-types.json). I recorded those types with `#check @name` on 4.19.0, using full names, explicit arguments, typed lambda binders and field notation turned off. I removed private module prefixes and replaced unused lambda names with underscores. The test uses the current definitions, so a reviewer still needs to check changes to the underlying model.
-
-The three receipt examples test shared order, reversed order and uncertainty. The Python checks require 22,560 normalized decisions, 2,774 source instances per construction, 29,162 sweep cases and 34,749 replay transcripts. These finite comparisons can expose errors in the examples and algorithms. They cannot establish the general claims.
+The verifier rejects warnings and axioms outside `propext`, `Quot.sound` and `Classical.choice`. Lean 4.37.1 reports `Classical.choice` for 28 additional declarations. Both versions use all three axioms.
 
 ## Open questions
 

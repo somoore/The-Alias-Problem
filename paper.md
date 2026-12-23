@@ -2,13 +2,13 @@
 
 ## AI agent identity under delegated authority
 
-Scott Moore · Research preview 0.1.1 · 23 December 2026
+Scott Moore · Research preview 0.1.2 · 23 December 2026
 
 [Download PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation](CITATION.cff)
 
 When two agents use the same credential, what evidence would let me identify the caller? If I can identify the caller, can I also tell which grant authorized the call?
 
-**Abstract**  Two systems can show the same two candidates for every report, yet one needs a single extra bit and the other can require a full agent identifier. I propose NP-completeness proofs for two open selection cases, give an $`O(n\log n)`$ algorithm for single selection with unit charges, and derive the exact worst-case number of replays needed to detect a change in attribution.
+**Abstract**  Identical candidate sets can require one bit or a full caller ID. For additive evidence costs, I propose NP-completeness proofs for two reciprocal-weight cases left open by Lhomme et al. [6] and an $`O(n\log n)`$ sweep for unit charges. For deterministic replay, I derive the exact worst-case number of new calls given earlier replies.
 
 ### A small example
 
@@ -121,7 +121,7 @@ $$
 
 for arbitrary Boolean $`F`$. Initially each vertex names itself and every phase is zero. For an edge inside a component, equal phases are impossible and unequal phases require no change. Between components, the edge fixes the XOR of their two free bits. Substitute one name in terms of the other throughout its component. Every solution admits this substitution and every resulting assignment satisfies the new edge. Induction proves both directions. Setting every remaining free bit to zero recovers one solution.
 
-**Bounds**  For $`m`$ rows and $`k`$ fields, pair generation uses $`O(m^2 k)`$ comparisons. The reference implementation stores the edges. Its functional table chains at most $`v-1`$ successful joins for $`v`$ inputs, so the constraint phase uses $`O((e+v)v)`$ elementary operations for $`e`$ listed edges. A queue-based two-coloring could use $`O(e+v)`$ after graph construction. The preview favors a short checkable implementation.
+**Bounds**  For $`m`$ rows and $`k`$ fields, pair generation uses $`O(m^2 k)`$ comparisons. The reference implementation stores the edges. Its functional table chains at most $`v-1`$ successful joins for $`v`$ inputs, so the constraint phase uses $`O((e+v)v)`$ elementary operations for $`e`$ listed edges. A queue-based two-coloring could use $`O(e+v)`$ after graph construction. 
 
 **Verified behavior**  The Lean solver represents every solution through its free bits, reports impossibility exactly when no bit works, and produces a code accepted by the pair check. A failing trial includes two callers and a concrete shared report.
 
@@ -146,11 +146,11 @@ This is an application of Theorem 2 with a different target. In a system that co
 
 **For delegation researchers**  Try holding the set of possible callers fixed in a benchmark. Vary when a broker can observe the grant and whether the roster can change. Report which pairs of histories still collide for each target. Candidate counts alone miss these differences.
 
-The next two questions arise when an investigator cannot retain or replay everything. The selection results assume an additive objective. The replay result allows an arbitrary deterministic answer. Neither assumption follows from the receipt theorem.
+Which records should we keep, and which losses should we replay? Selection assumes additive costs. Replay allows any deterministic answer. Neither model follows from the receipt theorem.
 
 ## 06 · What counts as a failure?
 
-Suppose a team chooses how to retain evidence for $`p`$ actions. A fixed option has a known cost. A cheaper option might require extra work if a record disappears. If these costs add, how does the rule for charging failures change the planning problem?
+Suppose I retain evidence for $`p`$ actions. I can pay a fixed cost or risk extra work if records disappear. How does the price of a failure affect the optimal plan?
 
 **Model [6]**  For $`n`$ indices choose two binary vectors $`x,y`$ before any failures. Minimize
 
@@ -172,7 +172,7 @@ $$
 \sum_{i:\delta_i>0}1/d_i\le\Gamma.
 $$
 
-An increase of any positive size incurs the entire charge. For example, at $`d_i=4`$ a budget of $`1/8`$ cannot activate the item. Charging for the amount $`\delta_i/4`$ instead would allow a half-unit increase.
+At $`d_i=4`$, a budget of $`1/8`$ cannot activate the item. Charging $`\delta_i/4`$ would allow a half-unit increase. Observation 4 of [6] uses arbitrary weights. Its choice of weights equal to deviations does not establish hardness when $`w_i=1/d_i`$.
 
 **Theorem 3 · Proposed classification**  Deciding whether the optimum is at most $`T`$ is NP-complete for both W-Con-Car$`(p)`$ and W-Con-Car$`(p,k)`$ with $`w_i=1/d_i`$, even with $`\Gamma=1`$. The selection size is part of the input.
 
@@ -207,11 +207,11 @@ It is at most $`T`$ precisely for $`S=B`$. Equality in the support constraint at
 
 **Normalize**  Multiply all $`C,c,d,T`$ by the constructed positive $`\Gamma`$. All reciprocal charges divide by $`\Gamma`$, so budget one permits exactly the same supports. Costs and threshold scale together. Each entry uses a constant number of products or ratios of polynomial-length integers. Together with membership this proves Theorem 3. □
 
-The claim concerns binary rational inputs. It does not establish strong NP-hardness.
+Example before scaling. For $`(v_1,v_2,v_3)=(1,2,3)`$, $`q=2`$ and $`B=4`$, we get $`D=35`$ and $`T=74`$. With the anchor, sums $`3,4,5`$ cost $`78,74,75`$. Only the middle sum passes. This reduction does not show strong NP-hardness.
 
 ## 08 · Nearly identical deviations
 
-**Proposition**  The same hardness persists with $`\Gamma=1`$, $`C_i=p+1`$ and positive dyadic data satisfying $`|c_i-1|<2^{-n}`$ and $`|d_i-p|<2^{-n}`$. The derived reciprocal charges can be general rationals.
+**Proposition**  Both decisions remain NP-complete with $`\Gamma=1`$, $`C_i=p+1`$ and positive dyadic data satisfying $`|c_i-1|<2^{-n}`$ and $`|d_i-p|<2^{-n}`$. The derived reciprocal charges can be general rationals.
 
 **Proof**  Use the preceding padded source with $`n=2p`$, $`p=q`$ and $`1\le B\le\sum_i v_i`$, discarding trivial source cases. There is no anchor. Take the smallest powers of two $`W>\sum v_i`$ and $`N\ge p`$. Define
 
@@ -275,7 +275,7 @@ With $`h_i=\max(s_i,g_i)`$ the score is constant if $`f_i\le h_i`$. Otherwise it
 
 ## 10 · Why only a linear number of swaps?
 
-The difficulty is that two items can trade rank between switch times. We can ignore those crossings until the next endpoint.
+Items can trade rank between switches. Convexity lets us defer repairs until the next endpoint.
 
 ### Sweep in increasing time
 
@@ -293,7 +293,7 @@ Count selected flats. Initially there are $`p`$. Each swap consumes one. A rise 
 
 At the winning time reconstruct a top set with its maximizing modes. Its guarantee is at least the saved value by maximizing over $`t`$ for that plan, and at most $`V_p`$ by definition. This proves optimality and the bound. □
 
-Theorem 1 of [6] gives $`O(\min\{np^2+n\log n,n^2\})`$. Our upper bound is asymptotically smaller when $`p^2/\log n\to\infty`$. This comparison concerns operation counts. It covers neither the coupled family nor reciprocal charges.
+For Any-Car$`(p)`$, Theorem 1 of [6] gives $`O(\min\{np^2+n\log n,n^2\})`$. The sweep improves this bound when $`p^2/\log n\to\infty`$. For fixed $`p`$ both bounds are $`O(n\log n)`$. By Observation 5 of [6], the sweep also solves W-Dis-Vol$`(p)`$ with $`d_i>0`$ and $`w_i=1/d_i`$. Each full increase costs $`w_i d_i=1`$ in volume. In Section 6 it costs $`1/d_i`$ in cardinality. The sweep does not cover the coupled family.
 
 ## 11 · How many replays are necessary?
 
@@ -332,7 +332,7 @@ $$
 
 Take $`H=\infty`$ when the set of conflicts is empty. For finite $`H`$, take a pair attaining it. Its endpoints are connected by price $`H`$, so some edge must disagree by then.
 
-**Theorem 5**  Over all deterministic completions of the recorded replies, the exact worst-case number of additional calls is $`|Q|`$. This includes producing a cheapest intervention and its two measured answers, or certifying agreement throughout the budget.
+**Theorem 5**  Among exact deterministic strategies, the minimum worst-case number of new calls is $`|Q|`$. A strategy must return a cheapest intervention with two measured answers or certify agreement within budget.
 
 **Lower bound**  Keep every recorded reply. In each context give all unmeasured vertices the earliest measured reply by access price, breaking ties consistently. Use a default label if none was measured. Below $`H`$ every component is constant. If $`H`$ is finite, the recorded conflict forces disagreement at $`H`$.
 
@@ -342,7 +342,7 @@ Run any exact strategy on this completion. If it skips some $`T\in Q`$, change o
 
 If its context costs $`H`$, both vertices are roots and that context directly witnesses disagreement. If it costs less, all cheaper vertices there agree by connectivity. A measured endpoint at $`H`$ must differ from that common label. Its strictly cheaper neighbor from the lemma supplies a measured witness. No extra call at $`H`$ is needed. □
 
-Identical starts need zero calls. With two disjoint 12-domain starts covering 24 unit-price domains, full budget and no history, $`2^{24}`$ interventions yield just $`2^{12}+2^{12}-1=8{,}191`$ final masks. The count can still be exponential. This theorem measures calls, independently of the computation needed to find them.
+Example. Start at $`\{a\},\{b\}`$ with unit prices and $`B=1`$. Different replies at $`\{a\}`$ and $`\{a,b\}`$ give $`H=1`$. Query only $`\{b\}`$ to decide between prices zero and one. Identical starts need no calls. With disjoint starts of size $`m`$ covering $`2m`$ domains, full budget and no history, the count is $`2^{m+1}-1`$. Finding the masks is a separate computational cost.
 
 ## 13 · What the checks establish
 
@@ -358,11 +358,11 @@ The verifier checks each of the 82 proofs against the statement recorded in v0.1
 
 **A · Reciprocal weights**  In `Anchor.lean`, `from_subset_sum` checks padding, the integer form of the unit-budget support problem and both decision families. `maximum` checks attainability. NP membership, source hardness, the continuous endpoint argument, bit complexity and the second construction are paper arguments.
 
-**B · Sweep**  In `Sweep.lean`, `threshold` checks the loss identity on natural numbers. Other results check clipping, interval bounds, local exchanges and the $`p+n`$ bound for the modeled events. The paper proves the rational case and runtime. The heap code is tested separately.
+**B · Sweep**  In `Sweep.lean`, `threshold` checks the loss identity on natural numbers. Other results check clipping, interval bounds, local exchanges and the $`p+n`$ bound for the modeled events. The paper gives the rational argument, runtime and plan reconstruction. The Python sweep returns only the optimum value.
 
 **C · Replay**  In `Replay.lean`, `upper_bound` checks that the observations suffice for a witness. The theorem `exact_certificate` gives a completion on which every sufficient query set contains all required inputs. Prices strictly increase under proper inclusion. Lean uses $`B+1`$ for infinity. Finite counting and the adaptive transcript argument are paper corollaries.
 
-**Finite checks**  The rational check tests 22,560 normalized decisions after eliminating fixed choices. A separate grid tests both full families on 2,774 source instances per construction. Exhaustive comparisons cover 29,162 sweep cases and 34,749 partial replay transcripts. Passing these checks cannot establish a general theorem.
+**Finite checks**  Tests cover 22,560 normalized decisions and 2,774 instances per construction in both families. The 29,162 sweep cases include sampled inputs. Each compares against exhaustive plans. Replay tests cover 34,749 binary transcripts. Additional checks use 180 inputs per construction, 240 rational sweeps and 8,704 ternary transcripts.
 
 This independent preview uses synthetic examples only. AI assisted with writing, proofs and code. No external peer review or claim of priority is implied.
 

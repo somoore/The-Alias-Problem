@@ -27,6 +27,6 @@ preferred-citation:
     - family-names: Moore
       given-names: Scott
   year: 2026
-  version: "0.1.1"
+  version: "0.1.2"
   notes: "Research preview"
   url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf"

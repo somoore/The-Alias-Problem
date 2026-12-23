@@ -86,6 +86,7 @@ def verify():
     if len(checks.splitlines()) != 5:
         raise ValueError(f"Incomplete experiment output\n{checks}")
     yield checks
+    yield run(sys.executable, "experiments/crosscheck.py")
     yield "PASS"
 
 

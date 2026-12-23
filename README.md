@@ -1,48 +1,39 @@
 ![The Alias Problem](assets/banner.webp)
 
-If two agents use my credentials to call the same tool, what would I have to log to prove which one made the call?
+If two agents use my credentials, what would I have to log to prove which one called a tool?
 
-I kept coming back to one case. The audit log narrows the call down to two agents. Is one extra bit enough?
-
-[Paper](paper/paper.md) · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [Proof index and related work](RESEARCH.md)
+[Paper](paper/paper.md) · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [Research contributions and proof index](RESEARCH.md)
 
 ## Two candidates, one bit?
 
-Suppose a broker sees an ordered pair of agents and knows which one sent the request. It records a receipt before it knows which report will survive. There are $n \ge 2$ agents, and every ordered pair of distinct agents is possible.
+A broker sees an ordered pair and records which agent called. If the reviewer sees the same pair in the same order, one bit identifies the caller. Suppose instead the report can change to any pair containing the caller. Every report still leaves two candidates.
 
-If the reviewer sees the same ordered pair, the broker can record the caller’s slot. Now allow the report to change to any ordered pair containing the caller. Either way, a report $(i,j)$ leaves exactly the same two candidates.
-
-Let $b$ be the minimum number of extra bits in a fixed-length receipt that always identifies the caller. [Theorem 1](proofs/Alias.lean#L103) gives
+With $n \ge 2$ agents and all ordered pairs possible, [Theorem 1](proofs/Alias.lean#L103) gives the minimum fixed-length receipt size.
 
 ```math
-b_{\mathrm{fixed}}=1,\qquad
-b_{\mathrm{drift}}=\lceil\log_2 n\rceil.
+b_{\mathrm{fixed}}=1,\qquad b_{\mathrm{drift}}=\lceil\log_2 n\rceil.
 ```
 
-Here’s why the second case needs that many bits. Pick one dispatch for each caller. For any two callers $i$ and $j$, both dispatches could produce the report $(i,j)$. Their receipts must differ. That holds for every pair, so the broker needs at least $n$ distinct symbols. Sending the caller’s index attains the bound.
+Pick one dispatch per caller. Under unrestricted drift, dispatches by $i$ and $j$ can both produce the report $(i,j)$. Their receipts must differ. This holds for every pair, so the broker needs $n$ symbols. Sending the caller’s index suffices.
 
-This counts only the payload. I assume the broker knows who called and the receipt is already bound to the right request. Even if I know who called, I may still have [two possible grants](paper/paper.md#05--whose-authority-did-ash-use).
+I assume the broker knows who called and can bind the receipt to the request. Even then, [two grants may fit](paper/paper.md#05--whose-authority-did-ash-use).
 
-## The general case
+More generally, join two broker inputs if they can produce the same report with different callers. A loop makes identification impossible. Otherwise the minimum alphabet size is the chromatic number $\chi(G)$ by [Theorem 2](proofs/Alias.lean#L18).
 
-For a history $h$, write $x(h)$ for what the broker sees, $a(h)$ for the caller and $R(h)$ for the possible reports. Two histories conflict when
+## Choosing evidence and replaying an investigation
+
+**Selection (§§6–8).** [Lhomme et al., §5](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=9) left two reciprocal-weight cases open. I propose a common NP-completeness proof for W-Con-Car $(p)$ and W-Con-Car $(p,k)$ when any positive increase costs $1/d_i$ against a unit budget.
+
+**Unit charges (§§9–10).** When each increase costs one unit, the single-selection problem admits a sweep with at most $p+n$ exchanges. For growing $p$ with $p^2/\log n \to \infty$, this improves the operation bound in [Theorem 1 of that paper](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=5).
 
 ```math
-a(h)\ne a(k) \quad\text{and}\quad R(h)\cap R(k)\ne\varnothing.
+O(\min\{np^2+n\log n,n^2\}) \quad\longrightarrow\quad O(n\log n).
 ```
 
-Build a graph $G$ on broker inputs. For every conflicting pair, join $x(h)$ and $x(k)$. A receipt function $g$ identifies the caller exactly when it gives conflicting inputs different symbols.
+**Replay (§§11–12).** Given earlier replies, which calls can I skip? For a deterministic investigator, Theorem 5 counts exactly how many new masks must be queried in the worst case to find a cheapest disagreement or certify none within budget.
 
-```math
-\{x,y\}\in E(G) \Rightarrow g(x)\ne g(y).
-```
+## Verification
 
-A loop makes identification impossible. Otherwise, for a finite graph with at least one vertex, the smallest receipt alphabet has size $\chi(G)$. One bit suffices exactly when the graph is bipartite. This is the [zero-error coding](https://ieeexplore.ieee.org/document/1055607/) argument behind [Theorem 2](proofs/Alias.lean#L18).
-
-## Reproduce the results
-
-Run `make verify` from the repository root with [elan](https://github.com/leanprover/elan), Make and Python 3.10+. The repository pins Lean 4.37.1.
-
-The [verifier](verify.py) checks all 82 proofs against their original statements, audits their axioms and runs the [experiments](experiments/checks.py). It writes `verification.txt`. To see just the three receipt examples, run `lean --run proofs/Alias.lean`.
+Run `make verify` with [elan](https://github.com/leanprover/elan), Make and Python 3.10+. Lean 4.37.1 checks 82 declarations against their original types. The verifier writes axiom and experiment results to `verification.txt`. See [what remains on paper](RESEARCH.md#theorem-to-proof-index).
 
 [Citation](CITATION.cff) · [MIT license](LICENSE) © 2026 Scott Moore
