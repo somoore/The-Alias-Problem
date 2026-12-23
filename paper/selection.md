@@ -71,7 +71,7 @@ All original increases fit together since they cost $`(W-1)/D`$. Choosing $`q+1`
 With the anchor, let $`S`$ be the sum of the $`q`$ selected original values. All selected increases fit exactly when $`S+W\le W+B-1`$, or $`S<B`$. Otherwise an attack including the anchor must forgo a larger deviation, since $`v_i<W`$ for every original. The adversary then takes every selected original and skips the anchor. The exact worst cost is
 
 ```math
-qD+S+(B+1)\mathbf 1_{\{S<B\}}.
+qD+S+(B+1)\mathbf{1}_{\{B>S\}}.
 ```
 
 It is at most $`T`$ precisely for $`S=B`$. Equality in the support constraint at $`S=B-1`$ matters.

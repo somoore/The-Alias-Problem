@@ -54,7 +54,7 @@ Let $`V=\{T:p(T)\le B\}`$. Write $`S\subseteq V`$ for previously measured masks 
 ```math
 \begin{gathered}
 H=\min_{\substack{T,R\in S,\ w(T)=w(R)\\y_T\ne y_R}}\max\{p(T),p(R)\}, \\
-Q=\{T\in V\setminus S:p(T)<H\}.
+Q=\{T\in V\setminus S:H>p(T)\}.
 \end{gathered}
 ```
 
