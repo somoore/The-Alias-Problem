@@ -3,7 +3,7 @@
 ## Two decision problems and a unit-charge algorithm
 
 **Scott Moore** · Security researcher  
-Working paper 0.1.2 · 23 December 2026 · Awaiting peer review
+Working paper 0.1.3 · 23 December 2026 · Awaiting peer review
 
 [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf) · [LaTeX](selection.tex) · [Proof index](../RESEARCH.md)
 
@@ -21,7 +21,7 @@ I encode a SUBSET SUM instance by adding one item, the anchor. A sum below the t
 
 For a selected item with $`d=4`$ and $`\Gamma=1/8`$, a support charge of $`1/4`$ blocks every positive increase. A normalized volume budget $`\delta/4\le\Gamma`$ allows loss $`1/2`$. Relaxing a binary activation to $`0\le z\le1`$ with $`z/4\le\Gamma`$ and $`\delta\le4z`$ allows loss $`2`$.
 
-Lean checks the classifications and the mathematical sweep. I give the heap and runtime argument in Section 5. Section 6 compares the results with earlier work. Priority remains open.
+Section 5 gives the heap algorithm. Section 6 compares it with earlier bounds. Section 7 states what Lean checks.
 
 ## 01 · Decision problems
 
@@ -43,7 +43,7 @@ Here $`\delta`$ is real and $`0\le k\le p\le n`$ are integers. I use the feasibl
 
 **Theorem 1**  With $`p`$ part of the input, both threshold problems are NP-complete even at $`\Gamma=1`$. The construction works for every allowed overlap bound, including fixed $`k=1`$ in the coupled case.
 
-The source asks for the minimum of $`F`$. There are finitely many plans, and the maximum below is attained. Thus a yes answer means exactly $`\min F\le T`$. Computing that minimum is NP-hard. The classification as NP-complete applies to the decision question.
+The source asks for the minimum of $`F`$. There are finitely many plans and each attains its worst cost. Thus a yes answer means exactly $`\min F\le T`$. Computing that minimum is NP-hard. The classification as NP-complete applies to the decision question.
 
 ### Membership in NP
 
@@ -87,7 +87,7 @@ Example before scaling. For $`(v_1,v_2,v_3)=(1,2,3)`$, $`q=2`$ and $`B=4`$, we g
 
 ## 03 · Nearly equal deviations
 
-**Proposition**  Both decisions remain NP-complete with $`\Gamma=1`$, $`C_i=p+1`$ and positive dyadic data satisfying $`|c_i-1|<2^{-n}`$ and $`|d_i-p|<2^{-n}`$. The derived reciprocal charges can be general rationals.
+**Proposition**  Both decisions remain NP-complete for $`p>0`$, $`\Gamma=1`$, $`C_i=p+1`$ and positive dyadic data satisfying $`|c_i-1|<2^{-n}`$ and $`|d_i-p|<2^{-n}`$. The derived reciprocal charges can be general rationals.
 
 **Proof**  Use the padded source with $`n=2p`$, $`p=q\ge1`$ and $`1\le B\le\sum_i v_i`$. Before padding, replace target zero by the yes-instance $`((2),2)`$ and targets above the total by the no-instance $`((2),1)`$. There is no anchor. Take the smallest powers of two $`W>\sum v_i`$ and $`N\ge p`$. Define
 
@@ -127,7 +127,7 @@ p^2+S/U-\min_{i:y_i=1} h_i .
 
 Its distance from $`p^2+S/U`$ is less than $`1/(8U)`$, so precisely $`S=B`$ passes. In the coupled family add $`p(p+1)`$ to $`T`$ for the fixed choices and use $`x=y`$ to extend every $`y`$. □
 
-The dyadic restriction applies to costs, deviations and threshold. Precision grows with the input. Rounding all $`d_i`$ to $`p`$ makes every size-$`p`$ support fit.
+Costs, deviations and threshold share a power-of-two denominator. Precision grows with the input. Rounding all $`d_i`$ to $`p`$ makes every size-$`p`$ support fit.
 
 ## 04 · Unit charges
 
@@ -165,7 +165,7 @@ With $`h_i=\max(s_i,g_i)`$ the score is constant if $`f_i\le h_i`$. Otherwise it
 
 ### Sweep in increasing time
 
-For $`p=0`$ return the empty plan. Start with the top $`p`$ scores at zero, all flat. Use a min-heap for selected flat scores and a max-heap for rejected rising scores keyed by $`g_i`$. Each score has a base and slope. If selected bases sum to $`S`$ and $`r`$ selected scores rise, evaluate $`S+(r-a)t`$ in constant time.
+For $`p=0`$ return the empty plan. Start with the top $`p`$ at zero, all flat. Use a min-heap for selected flat scores and a max-heap for rejected rising scores keyed by $`g_i`$. Each score has a base and slope. If selected bases sum to $`S`$ and $`r`$ selected scores rise, evaluate $`S+(r-a)t`$ in constant time.
 
 At each event $`t`$, including zero, use the incoming slopes. Swap the highest rejected rise with the lowest selected flat while both exist and the rise strictly beats the flat. Then apply all slope changes at $`t`$. They preserve values. Update the heaps and totals after each change. Save a maximizing time.
 
@@ -173,11 +173,11 @@ At each event $`t`$, including zero, use the incoming slopes. Swap the highest r
 
 Every selected item was at least as good as every outsider at the last endpoint. Equal slopes preserve order. Only a rejected rise can pass a selected flat.
 
-The incoming rise beats the weakest selected flat and dominates all rejected rises. The displaced flat is now below every selected rise and no higher than any remaining selected flat. Previously rejected flats remain below or tied with the cutoff. Induction gives a top set when swaps stop, including ties.
+Each entrant beats the weakest selected flat and dominates all rejected rises. The displaced flat cannot beat a selected rise or a remaining selected flat. Rejected flats stay below or tied with the cutoff. Thus the set is ranked when swaps stop.
 
-An entrant is rising. It cannot leave until it becomes flat, and it can never rise again. This gives at most $`n`$ swaps and $`2n`$ switches. The heaps start with at most $`n`$ entries. A switch adds at most one, a swap removes two, and each stale entry is removed once. One final check per batch suffices. The sorts and $`O(n)`$ heap operations cost $`O(n\log n)`$ time and $`O(n)`$ space.
+An entrant cannot leave until it becomes flat. It can never rise again. This gives at most $`n`$ swaps and $`2n`$ switches. The heaps start with at most $`n`$ entries. A switch adds at most one, a swap removes two, and each stale entry is removed once. One final check per batch suffices. The sorts and $`O(n)`$ heap operations cost $`O(n\log n)`$ time and $`O(n)`$ space.
 
-At the saved time sort the $`w_i`$ once more and take the top $`p`$ in their maximizing modes, choosing fixed at ties. Optimizing the threshold for this plan can only improve its score, already $`V_p`$. Hence the plan is optimal. □
+Save only the best time. Sort the scores there, take the top $`p`$ and choose fixed at ties. Optimizing the threshold for this plan can only improve its score, already $`V_p`$. For the full triple in [1, Section 2], sort the selected uncertain deviations. Fully increase the largest $`a`$ (or all if fewer) and set every other increase to zero. □
 
 **Tight example**  Let $`n\ge2`$, $`p=1`$, $`M=n(n-1)`$, $`s_i=M+\mathbf 1_{\{i=n\}}`$, $`g_i=s_i-i(i-1)`$ and $`f_i=M+2i`$ for $`1\le i\le n`$. Initially $`n`$ wins. Item $`i`$ starts at $`i(i-1)`$ and stops at $`i(i+1)-\mathbf 1_{\{i=n\}}`$. At each stop its peak strictly beats the previous winner. Repairs precede slope changes, so the entrants are $`1,\ldots,n`$. This is tight for this sweep only.
 
@@ -193,27 +193,27 @@ At the saved time sort the $`w_i`$ once more and take the top $`p`$ in their max
 
 For single W-Dis-Vol, a full increase costs $`w_i d_i=1`$ when $`w_i=1/d_i`$ [1, Observation 5]. The sweep applies there too. It gives no such bound for the coupled problem or for reciprocal support charges.
 
-I found no earlier exact match. Goerigk, Henke and Wulf [8] study two-stage selection, where the second choice can depend on the scenario. The [search record](https://github.com/somoore/The-Alias-Problem/blob/main/paper/priority.md) gives the scope and limits of the comparison.
+Goerigk, Henke and Wulf [8] allow the second choice to depend on the scenario. I found no earlier classification for these two single-stage reciprocal cases. The [search record](https://github.com/somoore/The-Alias-Problem/blob/main/paper/priority.md) gives the scope and limits of the comparison.
 
 ## 07 · Verification and limits
 
-**Budget equality**  For SUBSET SUM with values $`(2,2)`$ and target $`1`$, padding gives $`(3,3,1,1)`$ and $`B=3`$. The no-instance becomes a yes-instance if a support must cost strictly less than one after scaling. The two ones plus the anchor hit equality, so that attack disappears. Switching to discrete normalized volume also flips the answer. Both changes are tested.
+**Budget equality**  For SUBSET SUM with values $`(2,2)`$ and target $`1`$, padding gives $`(3,3,1,1)`$ and $`B=3`$. The no-instance becomes a yes-instance if a support must cost strictly less than one after scaling. That excludes the two ones plus the anchor. Discrete normalized volume also flips the answer.
 
-**Rounding**  For the singleton $`2^{60}`$ with target $`2^{60}`$, rounding just the dyadic deviations to $`p=1`$ changes yes to no. Exact arithmetic matters.
+**Rounding**  For the singleton and target $`2^{60}`$, rounding the dyadic deviations to $`p=1`$ changes yes to no.
 
-**Formal scope**  Lean 4.37.1 checks Theorem 1 and the dyadic result. `Optimum.lean` connects the threshold to the attained minimum. The reductions use binary SUBSET SUM from CSLib Frontier [9].
+**Formal scope**  Lean 4.37.1 checks both NP-completeness proofs. `Optimum.lean` connects the threshold to the attained minimum. I use CSLib Frontier’s binary SUBSET SUM [9].
 
-`SweepPlan.lean` checks optimality for real costs, at most $`n`$ strict swaps and at most $`2n+1`$ recorded values. The heap implementation and the time and space bounds are outside Lean.
+`SweepResult.lean` checks the heap algorithm, including ties and the worst attack. The streaming model counts at most $`16n`$ heap operations, including four sorts. It assumes constant-time arithmetic and indexing. The bound excludes the proof log, bit costs and Python runtime.
 
-Run `make verify` at the [repository root](https://github.com/somoore/The-Alias-Problem). Synthetic tests include 1,090 source inputs per reduction, 3,104 prefix cases, 4,000 comparisons with a separate dynamic program and 99 examples attaining the swap bound.
+Run `make verify` at the [repository root](https://github.com/somoore/The-Alias-Problem). Tests include 1,400 checks of the full triple, 4,000 comparisons with a dynamic program and 99 tight examples.
 
-**Conclusion**  With reciprocal charges, one sort checks a plan, yet deciding whether a plan meets the threshold is NP-complete. The sweep relies on a different assumption. Every positive increase costs the same.
+**Conclusion**  Sorting checks a plan under reciprocal charges. Finding one that meets the threshold is NP-hard. The sweep needs equal charges.
 
 ### References
 
 [1] A. Lhomme et al. (2026). [Robust single-stage selection problems with budgeted uncertainty](https://doi.org/10.1016/j.tcs.2026.116269). Theor. Comput. Sci. 1087, 116269. [Preprint](https://arxiv.org/abs/2511.01416).
 
-[2] Cornell CS 4820 (2018). [Subset Sum is NP-complete](https://www.cs.cornell.edu/courses/cs4820/2018fa/lectures/subset_sum.pdf). Lecture notes.
+[2] M. R. Garey and D. S. Johnson (1979). *Computers and Intractability*. W. H. Freeman, p. 223, SP13.
 
 [3] D. Bertsimas and M. Sim (2003). [Robust discrete optimization and network flows](https://doi.org/10.1007/s10107-003-0396-4). Math. Program. 98, 49–71.
 

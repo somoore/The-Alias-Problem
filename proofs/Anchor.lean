@@ -10,8 +10,8 @@ range of the overlap allowance k is 0 through p. Larger k gives the
 same inequality as k = p because natural subtraction saturates at zero.
 
 Each support pays once per selected item activated at its upper limit.
-The paper argues why these supports suffice for continuous deviations.
-Complexity claims, including NP membership and bit bounds, are on paper.
+Continuous.lean proves that these supports suffice for real deviations.
+Membership.lean, Widths.lean and ReductionTime.lean check the complexity arguments.
 
 Arithmetic uses exact integers. Before normalization, multiply costs by
 the product of the input values and support charges by D. Division in

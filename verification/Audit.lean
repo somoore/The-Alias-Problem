@@ -11,6 +11,7 @@ import ReplayAdaptive
 import SweepEvents
 import SweepOptimal
 import SweepPlan
+import SweepResult
 
 /- Keep the public claims attached to the continuous languages and to CSLib's
    own definitions of NP and polynomial-time many-one hardness. -/
@@ -43,6 +44,22 @@ example {A : Type} [Fintype A] (hn : 1 < Fintype.card A) (b : Nat) :
 #check Sweep.Events.selection
 #check Sweep.Events.scan_optimal
 #check Sweep.Events.endpoint_iff
+
+open Sweep.Events in
+example {n : ℕ} (c : Fin n → Costs) (H : ℝ) (p a : ℕ) (hp : p ≤ n) :
+    let w := curves c H
+    let t := solveAt w p a (batches w)
+    let sel := heaped_top w p t
+    let attack := heaped_attack c (mode c t) sel a
+    sel.card = p ∧ allowed c a attack ∧ optimal c a sel t (cost c (mode c t) sel attack) :=
+  heap_selection c H p a hp
+
+open Sweep.Events in
+example {n : ℕ} (w : Fin n → Curve) (p : ℕ) (hp : p ≤ n) :
+    let r := compute w p (batches w)
+    Budget.work n r.pushes r.pops (ticks (batches w)) r.entrants.length r.log.length ≤
+      110*(n+1)*(Nat.log 2 (n+1)+1) ∧ Budget.space n r.pushes ≤ 10*n+1 :=
+  (heap_bounds w p hp).2.2.2.2.2
 
 open Lean in
 run_elab do

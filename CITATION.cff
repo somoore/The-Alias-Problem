@@ -27,7 +27,7 @@ references:
       - family-names: Moore
         given-names: Scott
     year: 2026
-    version: "0.1.2"
+    version: "0.1.3"
     notes: "Working paper awaiting peer review"
     url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf"
   - type: unpublished

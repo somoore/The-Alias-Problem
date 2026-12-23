@@ -222,6 +222,34 @@ def sweep(items, p, a, *, witness=False):
     return best, plan, entrants
 
 
+class UnitPlan(NamedTuple):
+    x: tuple
+    y: tuple
+    delta: tuple
+    cost: F
+
+
+def unit_plan(fixed, nominal, deviation, p, budget):
+    """Return both masks, an attaining attack and the optimum for unit charges."""
+    n = len(fixed)
+    if not (len(nominal) == len(deviation) == n and isinstance(p, int) and 0 <= p <= n):
+        raise ValueError("Invalid vector lengths or selection size")
+    for row in (fixed, nominal, deviation, (budget,)):
+        if any(not isinstance(x, (int, F)) or x < 0 for x in row):
+            raise ValueError("Use nonnegative integers or fractions")
+    a = min(n, budget // 1)
+    h = max((max(f, c + d) for f, c, d in zip(fixed, nominal, deviation)), default=0)
+    scores = [(h - f, h - c, h - c - d) for f, c, d in zip(fixed, nominal, deviation)]
+    value, plan, _ = sweep(scores, p, a, witness=True)
+    x, y, delta = [0] * n, [0] * n, [0] * n
+    for i, uncertain in plan:
+        (y if uncertain else x)[i] = 1
+    exposed = (i for i in range(n) if y[i])
+    for i in sorted(exposed, key=deviation.__getitem__, reverse=True)[:a]:
+        delta[i] = deviation[i]
+    return UnitPlan(tuple(x), tuple(y), tuple(delta), F(p * h - value))
+
+
 def sweep_checks():
     """Enumerate plans and all subsets of affected rich readings independently."""
     from random import Random

@@ -1,4 +1,4 @@
-"""Check all three papers with Lean and Python. Also run the SMT example if Z3 is installed."""
+"""Check all three papers with Lean and Python. Check the SMT example using a local or temporary Z3."""
 from pathlib import Path
 import hashlib
 import json
@@ -89,7 +89,37 @@ def project_audit():
     yield "Identity · exact fixed-length receipt sizes and hidden grant obstruction"
     yield "Replay · worst-case number of new calls for deterministic strategies"
     yield "Sweep · optimal plan for unit charges, at most n strict swaps and 2n switch times"
+    yield "Heap sweep · plan and worst perturbation, queue operations and streaming cost model"
     yield "NP-completeness · single and coupled, unit budget, fixed k = 1, binary fractions, dyadic cases"
+
+
+def replay_kernel():
+    modules = sorted(src.stem for src in Path("proofs").glob("*.lean"))
+    # Replay in small processes so previous environments can be released.
+    batches = [modules[i:i + 5] for i in range(0, len(modules), 5)]
+    result = "\n".join(run("lake", "env", "leanchecker", "-v", *batch) for batch in batches)
+    replayed = sorted(re.findall(r"^replaying (\w+)\s*$", result, re.M))
+    if replayed != modules:
+        raise ValueError(f"Incomplete kernel replay\n{result}")
+    return f"Kernel replay · all {len(modules)} project modules"
+
+
+def check_smt():
+    # No system install. Pin the platform wheels by their SHA-256 digests.
+    with tempfile.TemporaryDirectory() as tmp:
+        z3 = shutil.which("z3")
+        if not z3:
+            run(sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+                "--no-deps", "--only-binary=:all:", "--require-hashes",
+                "--target", tmp, "-r", "verification/z3.txt")
+            z3 = shutil.which("z3", path=str(Path(tmp) / "bin"))
+            if not z3:
+                raise ValueError("Z3 executable missing. Install z3 on PATH and retry.")
+        version = run(z3, "-version").splitlines()[0]
+        answers = run(z3, "experiments/identity.smt2")
+        if answers.split() != ["sat", "unsat", "sat", "unsat"]:
+            raise ValueError(f"Unexpected SMT results\n{answers}")
+        return f"SMT · {version} · 4 expected answers"
 
 
 def external_check():
@@ -98,13 +128,17 @@ def external_check():
     exporter = shutil.which("leanexport", path=str(bindir))
     checker = shutil.which("nanoda_bin", path=str(bindir))
     if not exporter or not checker:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            raise ValueError("The CI toolchain must include leanexport and Nanoda")
         return "External check skipped · this Lean distribution lacks leanexport or Nanoda"
-    modules = ["Optimum", "DyadicComplete", "SweepPlan", "Receipt", "ReplayAdaptive"]
+    modules = ["Optimum", "DyadicComplete", "SweepResult", "Receipt", "ReplayAdaptive"]
     targets = [
         "Selection.single_npComplete", "Selection.coupled_npComplete",
         "Selection.fixed_one_npComplete", "Selection.Fractions.np_complete",
         "Selection.Fractions.threshold_npComplete", "Near.np_complete",
         "Sweep.Events.selection", "Sweep.Events.scan_optimal", "Sweep.Events.endpoint_iff",
+        "Sweep.Events.heap_selection", "Sweep.Events.heap_bounds",
+        "Sweep.Heap.sort_spec", "Sweep.Heap.push_bound", "Sweep.Heap.pop_bound",
         "Alias.receipt_bits", "Alias.synthesis", "Alias.hidden_grant",
         "Replay.Study.minimax", "Replay.Study.additive_minimax",
     ]
@@ -131,7 +165,7 @@ def external_check():
 
 
 def verify():
-    os.environ.setdefault("LEAN_NUM_THREADS", "4")
+    os.environ.setdefault("LEAN_NUM_THREADS", "2")
     version = run("lean", "--version")
     pin = Path("lean-toolchain").read_text().strip().split(":v")[-1]
     if f"version {pin}," not in version:
@@ -150,6 +184,7 @@ def verify():
         raise ValueError(f"Missing proofs for {sorted(baseline)}")
     yield "All 82 proofs also type-check against v0.1.0 statements"
     yield from project_audit()
+    yield replay_kernel()
     yield external_check()
     yield "Axiom allowlist · " + ", ".join(sorted(ALLOWED))
     demo = run("lean", "--run", "proofs/Alias.lean")
@@ -160,13 +195,7 @@ def verify():
         if len(block) != 2 or verdict not in re.split(r"\n\S", block[1])[0]:
             raise ValueError(demo)
     yield "Receipt examples · 3 expected verdicts"
-    if z3 := shutil.which("z3"):
-        answers = run(z3, "experiments/identity.smt2")
-        if answers.split() != ["sat", "unsat", "sat", "unsat"]:
-            raise ValueError(f"Unexpected SMT results\n{answers}")
-        yield "Optional SMT example · 4 expected answers"
-    else:
-        yield "Optional SMT example skipped · z3 not on PATH"
+    yield check_smt()
     checks = run(sys.executable, "experiments/checks.py")
     if len(checks.splitlines()) != 5:
         raise ValueError(f"Incomplete experiment output\n{checks}")

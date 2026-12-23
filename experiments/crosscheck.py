@@ -3,7 +3,7 @@ from functools import cache
 from itertools import combinations, product
 from random import Random
 
-from checks import F, anchor, dyadic, require, sweep
+from checks import F, anchor, dyadic, require, sweep, unit_plan
 
 
 def subsets(items):
@@ -25,6 +25,41 @@ def check_sweep(rng, trials):
             for chosen in combinations(range(n), p) for y in subsets(chosen)
         )
         require(p * h - sweep(scores, p, a) == expected, fixed, c, d, p, a)
+
+
+def check_triples():
+    """Enumerate every plan and every affordable attack on the returned plan."""
+    rng = Random(47463)
+    pool = (F(0), F(1), F(1, 3), F(1, 2**61), F(2**65, 3), F(2**65 + 1, 3),
+            F(5, 7), F(2, 7), F(7))
+    require(unit_plan([], [], [], 0, 0).cost == 0)
+    # A constant score has two redundant formal endpoints and no Python events.
+    require(unit_plan([0], [1], [1], 1, 1).cost == 0)
+    count = 0
+    for trial in range(700):
+        n = rng.randrange(1, 8)
+        p = rng.randrange(n + 1)
+        a = rng.choice((0, 1, p, n + 2, rng.randrange(n + 1)))
+        budget = a + F(trial % 3, 3)
+        fixed, c, d = [[rng.choice(pool) for _ in range(n)] for _ in range(3)]
+        best = min(sum(c[i] if i in y else fixed[i] for i in chosen)
+                   + sum(sorted((d[i] for i in y), reverse=True)[:a])
+                   for chosen in combinations(range(n), p) for y in subsets(chosen))
+        for order in (range(n), range(n - 1, -1, -1)):
+            f, g, dev = ([row[i] for i in order] for row in (fixed, c, d))
+            x, y, delta, value = unit_plan(f, g, dev, p, budget)
+            require(len(x) == len(y) == len(delta) == n, trial)
+            require(all((u, v) in ((0, 0), (1, 0), (0, 1)) for u, v in zip(x, y)), trial)
+            require(sum(x) + sum(y) == p and sum(z > 0 for z in delta) <= budget, trial)
+            require(all(z in (0, v) for z, v in zip(delta, dev)), trial)
+            base = sum(u * r + v * s for u, v, r, s in zip(x, y, f, g))
+            realized = base + sum(z * v for z, v in zip(delta, y))
+            worst = base + max(sum(dev[i] * y[i] for i in attack)
+                               for attack in subsets(range(n)) if len(attack) <= budget)
+            require(best == value == realized == worst, trial, order, x, y, delta, value)
+            count += 1
+    require(count == 1400, count)
+    return count
 
 
 def check_boundary(rng, trials):
@@ -92,6 +127,7 @@ def check_replay(starts, prices, budget):
 if __name__ == '__main__':
     rng = Random(2312)
     check_sweep(rng, 240)
+    print(f"Full unit-charge solutions · {check_triples():,} exact rational trials")
     check_boundary(rng, 180)
     cases = [((1, 2), (1, 1, 1), 2), ((1, 3), (1, 2, 3), 5),
              ((1, 2, 4), (1, 2, 2), 2), ((0, 3, 2), (1, 1), 1)]

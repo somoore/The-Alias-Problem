@@ -30,13 +30,15 @@ Lhomme et al. give the [model on page 3](https://pagesperso.ls2n.fr/~gurevsky-e/
 
 For the sweep I compare against the **journal** Theorem 1, which includes the sorting cost and a quadratic alternative. The preprint gives a different bound. The improvement in order holds when $`p^2/\log n`$ tends to infinity. For fixed $`p`$ the displayed bounds have the same order.
 
+Theorem 8 of [Goerigk and Lendl](https://doi.org/10.5802/ojmo.5) gives a related selection algorithm. Its two-sort special case uses a regional volume budget and a single mode per item. Here each item has a fixed and an uncertain mode, and the budget counts positive increases.
+
 ## Counterexamples and checks
 
 - **Avoid the anchor.** Every original fits in the attack. Selecting only originals costs too much. With the anchor, dropping an original to hit it loses more than it gains. The exact cutoff is $`S=B-1`$.
 - **Exploit the overlap.** The direct tests enumerate both vectors and all allowed $`k`$. In the proof the fixed costs are constant, so full overlap gives a feasible extension of every $`y`$. The proof says nothing about hardness caused by overlap itself.
 - **Exploit precision.** The second proof puts every deviation within $`2^{-n}`$ of $`p`$. Its input precision grows. The tests check all small support boundaries and include integers beyond binary64 precision. Neither reduction proves strong NP-hardness.
 - **Change the model.** In §7 a strict inequality or discrete normalized volume changes a no-instance to yes. Rounding just the deviations changes a yes-instance to no. These are deliberate failures under other rules.
-- **Break the sweep.** Compare the recovered plan with a separate loss-ordered dynamic program, reverse item order, test ties and force $`n`$ strict swaps. This concerns unit charges only.
+- **Break the sweep.** Compare the recovered plan with a separate loss-ordered dynamic program, reverse item order, test ties and force $`n`$ strict swaps. The [full solution](../experiments/checks.py#L232) also returns a worst perturbation. A constant score such as $`(s,f,g)=(3,2,1)`$ gives the formal scan two redundant endpoints. Python skips them. The comparison is on optimal costs and feasible witnesses, so different ties and event lists are allowed.
 
 ## Search scope
 
