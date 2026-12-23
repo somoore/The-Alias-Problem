@@ -1,13 +1,11 @@
 cff-version: 1.2.0
-message: "Please cite the research preview when referring to the results and the software version when using the Lean implementation."
+message: "Cite the software commit or release used. The three working papers are listed under references."
 title: "The Alias Problem"
 type: software
 license: MIT
 authors:
   - family-names: Moore
     given-names: Scott
-version: "0.2.0"
-date-released: "2026-12-23"
 repository-code: "https://github.com/somoore/The-Alias-Problem"
 keywords:
   - agent-identity
@@ -20,13 +18,33 @@ keywords:
   - graph-coloring
   - information-theory
   - identifiability
-preferred-citation:
-  type: unpublished
-  title: "The Alias Problem. AI agent identity under delegated authority"
-  authors:
-    - family-names: Moore
-      given-names: Scott
-  year: 2026
-  version: "0.1.2"
-  notes: "Research preview"
-  url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf"
+  - robust-selection
+  - query-complexity
+references:
+  - type: unpublished
+    title: "Robust Selection Under Reciprocal Cardinality Budgets"
+    authors:
+      - family-names: Moore
+        given-names: Scott
+    year: 2026
+    version: "0.1.0"
+    notes: "Working paper"
+    url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf"
+  - type: unpublished
+    title: "The Alias Problem. AI agent identity under delegated authority"
+    authors:
+      - family-names: Moore
+        given-names: Scott
+    year: 2026
+    version: "0.2.0"
+    notes: "Working paper"
+    url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf"
+  - type: unpublished
+    title: "Exact Query Complexity of Investigation Replay"
+    authors:
+      - family-names: Moore
+        given-names: Scott
+    year: 2026
+    version: "0.1.0"
+    notes: "Working paper"
+    url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf"

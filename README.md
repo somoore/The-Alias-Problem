@@ -1,39 +1,23 @@
 ![The Alias Problem](assets/banner.webp)
 
-If two agents use my credentials, what would I have to log to prove which one called a tool?
+The audit log says I read a customer file. Two AI agents use my account. Which one made the call? Which grant did it use?
 
-[Paper](paper/paper.md) · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [Research contributions and proof index](RESEARCH.md)
+Here, **agent identity** means the specific running instance behind a request.
 
-## Two candidates, one bit?
+## Why math?
 
-A broker sees an ordered pair and records which agent called. If the reviewer sees the same pair in the same order, one bit identifies the caller. Suppose instead the report can change to any pair containing the caller. Every report still leaves two candidates.
+An SLM or LLM can rank explanations. When two callers leave identical logs, the logs alone can’t settle it. An [SMT solver](experiments/identity.smt2) can find that ambiguity in a model.
 
-With $n \ge 2$ agents and all ordered pairs possible, [Theorem 1](proofs/Alias.lean#L103) gives the minimum fixed-length receipt size.
+I want to know **what to log at dispatch**.
 
-```math
-b_{\mathrm{fixed}}=1,\qquad b_{\mathrm{drift}}=\lceil\log_2 n\rceil.
-```
-
-Pick one dispatch per caller. Under unrestricted drift, dispatches by $i$ and $j$ can both produce the report $(i,j)$. Their receipts must differ. This holds for every pair, so the broker needs $n$ symbols. Sending the caller’s index suffices.
-
-I assume the broker knows who called and can bind the receipt to the request. Even then, [two grants may fit](paper/paper.md#05--whose-authority-did-ash-use).
-
-More generally, join two broker inputs if they can produce the same report with different callers. A loop makes identification impossible. Otherwise the minimum alphabet size is the chromatic number $\chi(G)$ by [Theorem 2](proofs/Alias.lean#L18).
-
-## Choosing evidence and replaying an investigation
-
-**Selection (§§6–8).** [Lhomme et al., §5](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=9) left two reciprocal-weight cases open. I propose a common NP-completeness proof for W-Con-Car $(p)$ and W-Con-Car $(p,k)$ when any positive increase costs $1/d_i$ against a unit budget.
-
-**Unit charges (§§9–10).** When each increase costs one unit, the single-selection problem admits a sweep with at most $p+n$ exchanges. For growing $p$ with $p^2/\log n \to \infty$, this improves the operation bound in [Theorem 1 of that paper](https://pagesperso.ls2n.fr/~gurevsky-e/articles/TCS2026.pdf#page=5).
+Suppose a trusted broker knows the caller and binds a receipt to the request. Any ordered pair among $n \ge 2$ agents is possible. Every report names two candidates. How many extra bits guarantee identification?
 
 ```math
-O(\min\{np^2+n\log n,n^2\}) \quad\longrightarrow\quad O(n\log n).
+b_{\mathrm{shared}}=1,\qquad b_{\mathrm{drift}}=\lceil\log_2 n\rceil
 ```
 
-**Replay (§§11–12).** Given earlier replies, which calls can I skip? For a deterministic investigator, Theorem 5 counts exactly how many new masks must be queried in the worst case to find a cheapest disagreement or certify none within budget.
+If the ordered pair survives, record the slot. If any pair containing the caller can survive, record the caller ID. To distinguish grants, log the choice at authorization.
 
-## Verification
+[Agent identity](paper/paper.md) · [Robust selection](paper/selection.md) · [Investigation replay](paper/replay.md)
 
-Run `make verify` with [elan](https://github.com/leanprover/elan), Make and Python 3.10+. Lean 4.37.1 checks 82 declarations against their original types. The verifier writes axiom and experiment results to `verification.txt`. See [what remains on paper](RESEARCH.md#theorem-to-proof-index).
-
-[Citation](CITATION.cff) · [MIT license](LICENSE) © 2026 Scott Moore
+[Proof index](RESEARCH.md) · [Run `make verify`](RESEARCH.md#reproduction) · [Citations](RESEARCH.md#citation) · [MIT](LICENSE)

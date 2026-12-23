@@ -152,8 +152,8 @@ def check_selection():
         print(build.__name__, dict(totals))
 
 
-def sweep(items, p, a):
-    """Fixed-size guarantee for (protected, ordinary, degraded) integer scores."""
+def sweep(items, p, a, *, witness=False):
+    """Exact score for (fixed, nominal, degraded) triples, optionally with plan and swaps."""
     from heapq import heapify, heappop, heappush
     from itertools import groupby
 
@@ -169,7 +169,8 @@ def sweep(items, p, a):
         flats.append((base[i], i))
     heapify(flats)
     total = best = sum(v for v, i in flats)
-    rate = 0
+    rate = best_time = 0
+    entrants = []
     for i, (_, f, g) in enumerate(items):
         if base[i] < f:
             events.extend([(base[i] - g, i, True), (f - g, i, False)])
@@ -192,6 +193,7 @@ def sweep(items, p, a):
             heappop(flats)
             heappop(rises)
             chosen[i], chosen[j] = False, True
+            entrants.append(j)
             total += -neg - v
             rate += 1
 
@@ -207,8 +209,17 @@ def sweep(items, p, a):
             elif start:
                 heappush(rises, (-x, i))
             rising[i], base[i] = start, x
-        best = max(best, total + (rate - a) * t)
-    return best
+        candidate = total + (rate - a) * t
+        if candidate > best:
+            best, best_time = candidate, t
+    if not witness:
+        return best
+
+    # Reconstruct once, avoiding a copy of the selected set at every improvement.
+    uncertain = [min(f, g + best_time) for _, f, g in items]
+    order = sorted(range(n), key=lambda i: max(items[i][0], uncertain[i]), reverse=True)
+    plan = [(i, uncertain[i] > items[i][0]) for i in order[:p]]
+    return best, plan, entrants
 
 
 def sweep_checks():

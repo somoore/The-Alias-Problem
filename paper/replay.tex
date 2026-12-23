@@ -1,0 +1,134 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tikz,fancyhdr}
+\usepackage[paperwidth=174mm,paperheight=245mm,top=19mm,bottom=19mm,left=17mm,right=17mm,headheight=22pt,headsep=11pt,footskip=26pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{lagoon}{HTML}{00776C}
+\definecolor{muted}{HTML}{496476}
+\definecolor{rulec}{HTML}{B5C9CD}
+\definecolor{wash}{HTML}{EAF5F2}
+\definecolor{rust}{HTML}{A74822}
+\hypersetup{colorlinks=true,urlcolor=lagoon,linkcolor=lagoon,pdftitle={Exact Query Complexity of Investigation Replay. Shared evidence losses and reusable observations},pdfauthor={Scott Moore},pdfsubject={Shared evidence losses and reusable observations}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{ink}INVESTIGATION REPLAY}
+\fancyhead[R]{\sffamily\small\color{muted}QUERY COMPLEXITY\quad / \quad 0.1.0}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .6pt\hfill}}
+\fancyfoot[L]{\sffamily\small\color{muted}Scott Moore\quad / \quad Working paper\quad / \quad 23 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\linespread{1.01}\selectfont
+\newcommand{\sect}[3]{\clearpage\pdfbookmark[1]{#2}{#1}\noindent{\sffamily\bfseries\color{lagoon}\small #1\quad / \quad #3}\par\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{22}{24}\selectfont #2\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{ink}#1\par}\nopagebreak}
+\newcommand{\tagg}[1]{{\sffamily\bfseries\color{lagoon}#1}\enspace}
+\newcommand{\note}[2]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\tagg{#1}#2}}\par\endgroup}
+\newcommand{\qed}{\hfill{\color{lagoon}$\square$}}
+\newcommand{\sm}[1]{{\small\color{muted}#1\par}}
+\newcommand{\lead}[1]{{\large\color{muted}#1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\newcommand{\obs}{\mathcal R}
+\newcommand{\cand}{\mathcal C}
+\newcommand{\lean}[1]{\sm{\sffamily Lean\quad\texttt{#1}}}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Exact Query Complexity of Investigation Replay}{start}
+{\sffamily\color{lagoon}\bfseries WORKING PAPER\quad / \quad SCOTT MOORE\par}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont Exact Query Complexity of\\Investigation Replay\par}
+{\sffamily\fontsize{14}{17}\selectfont\color{muted}Shared evidence losses and reusable observations\par}
+\vspace{4pt}
+
+Two copies of the same incident are missing different records. Which additional records could we drop from both copies at the lowest cost to make the answers disagree? Some versions of the incident have already been evaluated. Which results can the reviewer reuse?
+
+\note{Abstract}{I give the minimum worst-case number of additional calls to a deterministic observer, conditional on a consistent partial transcript. One cutoff suffices. Query the unobserved affordable masks with access price strictly below the first recorded conflict. The same set works for every completion, and one completion forces every call in the set.}
+
+\sub{Three unknown masks, one call}
+
+Let $a,b,c$ denote three evidence sources. A mask lists missing sources. Start at $\{a\}$ and $\{b\}$. Each additional loss costs one unit, and the budget is one. The reachable masks are
+
+\[
+\{a\},\quad\{b\},\quad\{a,b\},\quad\{a,c\},\quad\{b,c\}.
+\]
+
+Suppose $\{a\}$ returned Ash and $\{a,b\}$ returned Bea. Query only $\{b\}$. If its answer differs from Ash, the starts already disagree. Otherwise remove $b$ from both versions. The first becomes $\{a,b\}$, the second remains $\{b\}$, and the answers disagree at cost one.
+
+The two unknown masks involving $c$ can be skipped. Without reading $\{b\}$, both prices remain possible. The exact worst case is one call.
+
+\sm{The task is to detect disagreement. A pipeline that always names the same wrong agent is perfectly stable under replay.}
+
+\sect{01}{The comparison graph}{MODEL}
+
+Freeze the incident, pipeline, configuration, clock and randomness. For a finite set $D$ of evidence domains let $f:2^D\to\Sigma$ be any deterministic answer after the indicated losses, with $|\Sigma|\ge2$. Abstention is an answer. Each counted query returns its label. Failed attempts fall outside the bound. Assign positive integer prices and write $c(Z)$ for their sum over $Z$.
+
+Given a nonnegative integer budget $B$ and at least two distinct starting masks among $X_1,\ldots,X_k$, find a cheapest $Z$ with $c(Z)\le B$ such that some $f(X_i\cup Z)\ne f(X_j\cup Z)$, or certify none exists. Charge $c(Z)$ once for the shared intervention. Separately, count one observer call per new final mask $T$. A reply is reusable wherever $T$ recurs.
+
+\tagg{Geometry}Put $U=\bigcup_i X_i$. Define the context and access price
+\[
+ w(T)=T\setminus U,\qquad
+ p(T)=\min_{i:X_i\subseteq T} c(T\setminus X_i)
+\]
+with an empty minimum equal to infinity. At threshold $t$ take vertices $p(T)\le t$. Join two if a common intervention costing at most $t$ produces them from two starts.
+
+\tagg{Lemma}Components are exactly the classes of equal context. Every vertex has a distinct neighbor at its access price.
+
+\tagg{Proof}Every edge preserves context. Represent $T=X_i\cup Z$ with $Z=T\setminus X_i$ at minimum price. If $d\in Z\cap U$, choose $X_j$ containing $d$. The same $Z$ reaches $R=X_j\cup Z$, which can also be reached for at most $c(Z)-c(\{d\})$. Hence $R\ne T$. Repeat with a cheapest representation of $R$. Strict descent ends at a root $X_j\cup w(T)$.
+
+In each context all roots form a clique at cost $c(w(T))$, its lowest possible price. Distinct starts give distinct roots because the context is outside $U$. Thus every root has a neighbor too, and every step respected $t$.\qed
+
+\sect{02}{The exact call count}{MINIMAX BOUND}
+
+Let $V=\{T:p(T)\le B\}$. Write $S\subseteq V$ for previously measured masks with consistent replies $y_T$. Define
+\[
+ H=\min_{\substack{T,R\in S,\ w(T)=w(R)\\y_T\ne y_R}}
+          \max\{p(T),p(R)\},\qquad
+ Q=\{T\in V\setminus S:p(T)<H\}.
+\]
+Take $H=\infty$ when the set of conflicts is empty. For finite $H$, take a pair attaining it. Its endpoints are connected by price $H$, so some edge must disagree by then.
+
+\note{Theorem 1}{Among exact deterministic strategies, the minimum worst-case number of new calls is $|Q|$. A strategy must return a cheapest intervention with two measured answers or certify agreement within budget.}
+
+\tagg{Lower bound}Keep every recorded reply. In each context give all unmeasured vertices the earliest measured reply by access price, breaking ties consistently. Use a default label if none was measured. Below $H$ every component is constant. If $H$ is finite, the recorded conflict forces disagreement at $H$.
+
+Run any exact strategy on this completion. If it skips some $T\in Q$, change only that reply to another label. All earlier answers are unchanged, so induction on the adaptive decisions gives the same transcript and output. Yet a neighbor at price $p(T)$ retains the old label. No cheaper intervention reaches $T$. The first disagreement is now $p(T)<H$. This contradiction forces every call in $Q$ on the same run.
+
+\tagg{Upper bound}Read $Q$. Every affordable comparison cheaper than $H$ is now known. Return a cheapest disagreement there if one exists. If $H=\infty$ this exhausts the budget. Otherwise take a measured conflicting pair realizing $H$.
+
+If its context costs $H$, both vertices are roots and that context directly witnesses disagreement. If it costs less, all cheaper vertices there agree by connectivity. A measured endpoint at $H$ must differ from that common label. Its strictly cheaper neighbor from the lemma supplies a measured witness. No extra call at $H$ is needed.\qed
+
+\sm{Identical starts need zero calls. With two disjoint starts of size $m\ge1$ covering $2m$ domains, full budget and no history, the two families of supersets overlap only at the full mask. The bound is $2^{m+1}-1$, exponential in $m$.}
+
+\sect{03}{Using the bound}{REPRODUCTION}
+
+\sub{From a transcript to a witness}
+
+Enumerate affordable interventions and cache each resulting mask once. Keep the cheapest way to reach each mask and one cheapest producing intervention for each pair of endpoints. Group measured masks by context. In each group scan them by increasing access price. The first answer different from the first label gives that group's conflict price. Minimize over groups to get $H$.
+
+After reading $Q$, inspect the recorded pairs whose two labels are known. Return a cheapest disagreeing pair with its stored intervention, or report agreement. Section 2 proves that the cheapest price is correct even if endpoints at the cutoff remain unread. Enumeration may itself take exponential time.
+
+\sub{What must remain fixed}
+
+Reusing a label assumes the same mask always gives the same answer, regardless of how the loss occurred. A changed prompt, external service or timing dependency can break that assumption. If order matters, the mask alone is an inadequate state description. No claim is made for stochastic replies or a model with promised correlations between labels.
+
+Graph active learning such as $S^2$ [1] asks for vertex labels to learn a classification. This problem asks for a minimum-price disagreement with measured endpoints, under arbitrary deterministic completions. The shared-loss operation supplies the component structure. Priority for the exact bound has not been established.
+
+\sub{What was checked}
+
+Run \code{make verify} from the \href{https://github.com/somoore/The-Alias-Problem}{repository}. In \code{Replay.lean}, \code{upper\_bound} gives witness sufficiency and \code{exact\_certificate} establishes necessity on a common completion. Lean assumes strict increase under proper inclusion and uses $B+1$ for infinity. Counting and the adaptive argument are on paper.
+
+The binary tests cover 34,749 partial transcripts. A separate oracle intersects valid outputs over completions for 8,704 ternary transcripts, allowing an optimal next query after each answer.
+
+\sub{References}
+
+{\footnotesize\setlength{\parskip}{3pt}
+
+[1] G. Dasarathy, R. Nowak and X. Zhu (2015). \href{https://proceedings.mlr.press/v40/Dasarathy15.html}{S2: An efficient graph based active learning algorithm with application to nonparametric classification}. PMLR 40, 503--522.\par
+
+}
+
+\sm{Synthetic examples. AI assisted with writing, code and proofs. This draft has not been independently peer reviewed.}
+
+\end{document}

@@ -1,4 +1,4 @@
-"""Independent finite oracles for §§7–12. Run from the repository root."""
+"""Independent finite oracles for selection and replay. Run from the repository root."""
 from functools import cache
 from itertools import combinations, product
 from random import Random

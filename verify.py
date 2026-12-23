@@ -1,7 +1,8 @@
-"""Reproduce section 13 using the pinned Lean and Python standard libraries."""
+"""Check all three papers with Lean and Python. Also run the SMT example if Z3 is installed."""
 from pathlib import Path
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -82,11 +83,19 @@ def verify():
         if len(block) != 2 or verdict not in re.split(r"\n\S", block[1])[0]:
             raise ValueError(demo)
     yield "Receipt examples · 3 expected verdicts"
+    if z3 := shutil.which("z3"):
+        answers = run(z3, "experiments/identity.smt2")
+        if answers.split() != ["sat", "unsat", "sat", "unsat"]:
+            raise ValueError(f"Unexpected SMT results\n{answers}")
+        yield "Optional SMT example · 4 expected answers"
+    else:
+        yield "Optional SMT example skipped · z3 not on PATH"
     checks = run(sys.executable, "experiments/checks.py")
     if len(checks.splitlines()) != 5:
         raise ValueError(f"Incomplete experiment output\n{checks}")
     yield checks
     yield run(sys.executable, "experiments/crosscheck.py")
+    yield run(sys.executable, "experiments/refute.py")
     yield "PASS"
 
 
