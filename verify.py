@@ -91,6 +91,7 @@ def project_audit():
     total = sum(map(int, counts.values()))
     yield f"Axiom audit · {len(counts)} modules, {total} theorem and definition declarations"
     yield "Identity · exact fixed-length receipt sizes and hidden grant obstruction"
+    yield "Delegation · fixed paths, selected records and a two-hop counterexample"
     yield "Replay · worst-case number of new calls for deterministic strategies"
     yield "Sweep · optimal plan for unit charges, at most n strict swaps and 2n switch times"
     yield "Heap sweep · plan and worst perturbation, queue operations and streaming cost model"
@@ -135,7 +136,7 @@ def external_check():
         if os.getenv("GITHUB_ACTIONS") == "true":
             raise ValueError("The CI toolchain must include leanexport and Nanoda")
         return "External check skipped · this Lean distribution lacks leanexport or Nanoda"
-    modules = ["Optimum", "DyadicComplete", "SweepResult", "Receipt", "ReplayAdaptive"]
+    modules = ["Optimum", "DyadicComplete", "SweepResult", "Receipt", "ReplayAdaptive", "HopGrants"]
     targets = [
         "Selection.single_npComplete", "Selection.coupled_npComplete",
         "Selection.fixed_one_npComplete", "Selection.Fractions.np_complete",
@@ -144,6 +145,9 @@ def external_check():
         "Sweep.Events.heap_selection", "Sweep.Events.heap_bounds",
         "Sweep.Heap.sort_spec", "Sweep.Heap.push_bound", "Sweep.Heap.pop_bound",
         "Alias.receipt_bits", "Alias.synthesis", "Alias.hidden_grant",
+        "Alias.HopGrants.hidden_hop", "Alias.HopGrants.compose",
+        "Alias.HopGrants.selected_iff", "Alias.HopGrants.TwoHops.actors_alone_fail",
+        "Alias.HopGrants.TwoHops.keep_second_iff", "Alias.HopGrants.TwoHops.second_bit_suffices",
         "Replay.Study.minimax", "Replay.Study.additive_minimax",
     ]
     with tempfile.TemporaryDirectory() as tmp:

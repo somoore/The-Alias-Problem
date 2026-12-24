@@ -16,19 +16,17 @@ The broader goal is to develop formally verifiable methods for tracing delegated
 
 ## Identifying the caller
 
-In [The Alias Problem](paper/paper.md), I start with one request. For each possible history $`h`$, let $`E(h)`$ be the surviving evidence and $`A(h)`$ the caller.
+In [The Alias Problem](paper/paper.md), I study one request. I assume a trusted gateway knows which worker called, even if the service sees only a shared account. How the gateway establishes that identity is a separate problem.
 
-[Attribution is unique](proofs/Alias.lean#L11) if every pair of allowed histories satisfies
+The gateway attaches a receipt $`f(h)`$ at dispatch, before it knows which audit report will survive. Let $`a(h)`$ be the caller in history $`h`$. [Attribution is unique](proofs/Alias.lean#L11) exactly when the following holds for **every pair of histories that can leave the same report**.
 
 ```math
-E(h)=E(k)\Rightarrow A(h)=A(k)
+f(h)=f(k)\Rightarrow a(h)=a(k)
 ```
 
-Two histories with identical evidence and different callers are *aliases*. Finding one such pair tells me where a logging scheme can fail.
+Two different callers who can leave the same report and receipt are *aliases*. One such pair is enough to show where a logging scheme can fail.
 
 ### What to record
-
-I study how much extra information would separate those histories. I assume a trusted gateway knows the caller and can bind a short receipt to the request at dispatch.
 
 The gateway’s list can contain any two of $`n\ge 2`$ agents in either order. Either agent can call. The [minimum number of bits](paper/paper.md#theorem-1) in a fixed-length receipt depends on what the investigator sees later.
 
@@ -46,7 +44,11 @@ Suppose I give an agent access to a file for a support case. A scheduled job giv
 
 If both choices look identical to the gateway and leave the same log, [a longer receipt cannot help](paper/paper.md#05--identifying-the-grant).
 
-I’d record the grant where it’s chosen and bind it to the request ID. That gives me a way to link the grant to the service’s record of what was read or changed.
+I’d record the grant where it’s chosen and bind it to the session and request. For a [chain of delegations](paper/paper.md#08--which-grant-records-suffice), I check which records distinguish the possible grant choices.
+
+### A local example
+
+I reversed the order in which two workers read the same file through a shared [Model Context Protocol (MCP) client](experiments/mcp/README.md). The service recorded the same two reads in both runs. A gateway that kept the dispatch roster and one bit per request identified both callers.
 
 ## Check the results
 
@@ -74,7 +76,7 @@ For the [separate SMT example](paper/paper.md#testing-one-model), run `z3 experi
 
 </details>
 
-Run [`make verify`](RESEARCH.md#reproduction) to check the proofs and reproduce the experiments for all three papers.
+Run [`make verify`](RESEARCH.md#reproduction) for the proofs and mathematical experiments. Run [`make case-study`](experiments/mcp/README.md) for the local MCP test.
 
 ### Other working papers
 

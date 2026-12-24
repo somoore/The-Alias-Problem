@@ -15,6 +15,18 @@ FILES = (
     "verification/archive.py", "verification/z3.txt", "proofs/v0.1.0-types.json",
     "experiments/checks.py", "experiments/crosscheck.py", "experiments/refute.py",
     "experiments/identity.smt2", "paper/priority.md", "paper.md", "paper.pdf",
+    "experiments/mcp/README.md",
+    "experiments/mcp/check.py",
+    "experiments/mcp/drift.txt",
+    "experiments/mcp/full.txt",
+    "experiments/mcp/note.txt",
+    "experiments/mcp/oracle.json",
+    "experiments/mcp/requirements.txt",
+    "experiments/mcp/run.py",
+    "experiments/mcp/service.py",
+    "experiments/mcp/stable.txt",
+    "experiments/mcp/trials.json",
+    "experiments/mcp/worker.py",
     *(f"paper/{paper}.{ext}" for paper in ("paper", "replay", "selection")
       for ext in ("md", "tex", "pdf")),
 )

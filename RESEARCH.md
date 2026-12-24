@@ -4,35 +4,37 @@
 23 December 2026<br>
 Working papers awaiting peer review
 
-These are my proposed contributions. I have not established priority.
+I study what a record establishes about a caller and how an investigation changes when records go missing. The selection paper addresses a separate optimization problem. These are proposed contributions. Priority remains open.
 
 [Proof index](#theorem-to-proof-index) · [Reproduction](#reproduction) · [Citation](#citation)
 
 ## Working papers
 
-### [Robust Selection Under Reciprocal Cardinality Budgets](paper/selection.md)
+### [The Alias Problem. Identifying the caller and grants behind one request](paper/paper.md)
 
-Version 0.1.4 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf) · [LaTeX](paper/selection.tex) · [Proofs](#robust-selection-proofs)
-
-[Lhomme et al.](https://doi.org/10.1016/j.tcs.2026.116269) ask about two selection problems with reciprocal charges in Section 5. I use one reduction to prove both threshold problems NP-complete at budget one. A second reduction works even when the deviations are nearly equal dyadic numbers.
-
-For the single family with unit charges, the sweep takes $`O(n\log n)`$ operations under a streaming model with unit-cost exact arithmetic and indexing. The [model comparison and search record](paper/priority.md) explain which results were already known.
-
-### [The Alias Problem. AI agent identity under delegated authority](paper/paper.md)
-
-Version 0.2.2 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Proofs](#agent-identity-proofs)
+Version 0.3.0 · [PDF](paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Proofs](#agent-identity-proofs)
 
 In the three-agent example, each report names two possible callers. The conflicts form a triangle, so a receipt needs three possible symbols. The [one-way list problem](https://doi.org/10.4230/LIPIcs.TQC.2015.206) explains the general lower bound under unrestricted drift.
 
-I give a parity test for roster order and a Lean solver that checks whether one bit suffices. The broker must already know the caller.
+I apply established coding and graph results to receipts issued before a report is known. I give a parity test, a Lean solver for one-bit receipts and a criterion for retaining grant records along a fixed path. The gateway needs a trustworthy way to distinguish callers.
+
+In a [local MCP experiment](experiments/mcp/README.md), reversing two workers’ calls left the same service log. The gateway could distinguish the workers from their pipes. The alternative roster policies are modeled.
 
 ### [Exact Query Complexity of Investigation Replay](paper/replay.md)
 
-Version 0.1.2 · [PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf) · [LaTeX](paper/replay.tex) · [Proofs](#investigation-replay-proofs)
+Version 0.1.3 · [PDF](paper/replay.pdf) · [LaTeX](paper/replay.tex) · [Proofs](#investigation-replay-proofs)
 
 A [decision-tree argument](https://doi.org/10.1016/S0304-3975(01)00144-X) shows why some calls are unavoidable. I use a property of shared evidence losses to recover a cheapest disagreement. Each non-root mask has a cheaper neighbor, so no new call is needed at the cutoff.
 
 The count is a worst case. As replies come in, a cheaper disagreement can rule out pending calls. A consistent observer can still be wrong.
+
+### [Robust Selection Under Reciprocal Cardinality Budgets](paper/selection.md)
+
+Version 0.1.4 · [PDF](paper/selection.pdf) · [LaTeX](paper/selection.tex) · [Proofs](#robust-selection-proofs)
+
+[Lhomme et al.](https://doi.org/10.1016/j.tcs.2026.116269) ask about two selection problems with reciprocal charges in Section 5. I use one reduction to prove both threshold problems NP-complete at budget one. A second reduction works even when the deviations are nearly equal dyadic numbers.
+
+For the single family with unit charges, the sweep takes $`O(n\log n)`$ operations under a streaming model with unit-cost exact arithmetic and indexing. The [model comparison and search record](paper/priority.md) explain which results were already known.
 
 ## Citation
 
@@ -58,11 +60,13 @@ Read `verification.txt` locally or open the [GitHub Actions run summary](https:/
 
 **Lean 4.37.1** checks the original 82 proofs against their [v0.1.0 statements](proofs/v0.1.0-types.json) using the current definitions. The [audit](verification/Audit.lean) covers all local proof modules, including private proofs. Warnings and axioms beyond `propext`, `Quot.sound` and `Classical.choice` fail the build.
 
-**Kernel replay and Nanoda.** The [verifier](verify.py) replays each module with `leanchecker`. Nanoda checks 19 exported results and their dependencies. CI requires both checks. Local builds report a skip if Nanoda or `leanexport` is missing. All checkers share the same definitions, which need human review.
+**Kernel replay and Nanoda.** The [verifier](verify.py) replays each module with `leanchecker`. Nanoda checks 25 exported results and their dependencies. CI requires both checks. Local builds report a skip if Nanoda or `leanexport` is missing. All checkers share the same definitions, which need human review.
 
 **Experiments.** The [examples](experiments/checks.py), [exhaustive comparisons](experiments/crosscheck.py) and [negative controls](experiments/refute.py) use synthetic inputs. Finite tests can expose an error but cannot establish a general claim.
 
 **SMT.** The [identity example](experiments/identity.smt2) requires four exact Z3 answers. If `z3` is missing, pip installs a [hash-pinned binary](verification/z3.txt) in a temporary directory.
+
+**Local MCP case.** After [installing the SDK](experiments/mcp/README.md), run `make case-study`. This separate target launches the workers and service, compares the results with the saved traces and runs the Lean checker on all three tables.
 
 ### Local archive and PDFs
 
@@ -72,7 +76,7 @@ To rebuild a PDF, run `pdflatex` twice on its source in `paper/`. Use a TeX dist
 
 ## Theorem-to-proof index
 
-[Agent identity](#agent-identity-proofs) · [Robust selection](#robust-selection-proofs) · [Investigation replay](#investigation-replay-proofs)
+[Agent identity](#agent-identity-proofs) · [Investigation replay](#investigation-replay-proofs) · [Robust selection](#robust-selection-proofs)
 
 Each link opens the corresponding Lean declaration or source file.
 
@@ -116,6 +120,31 @@ The solver checks typed rows and constructs codes. Parsing, display and runtime 
 No encoder can distinguish grants with the same input and a shared report. The actual broker and log are outside the model.
 
 [hidden_grant](proofs/Receipt.lean#L48)
+
+#### §8 · Grants along a fixed path
+
+With one grant per hop, the retained records must distinguish every conflicting pair of paths with the same actors and a shared report. The two-hop example fixes the first grant and varies the second.
+
+[hidden_hop](proofs/HopGrants.lean#L27) · [compose](proofs/HopGrants.lean#L37) · [selected_iff](proofs/HopGrants.lean#L52)<br>
+[actors_alone_fail](proofs/HopGrants.lean#L92) · [keep_second_iff](proofs/HopGrants.lean#L99) · [second_bit_suffices](proofs/HopGrants.lean#L117)
+
+### Investigation replay proofs
+
+#### §§1–2 · Comparison graph
+
+The graph determines which masks are connected, how to recover a measured witness and which calls a single completion can force.
+
+[neighbor](proofs/Replay.lean#L100) · [connected](proofs/Replay.lean#L141)<br>
+[upper_bound](proofs/Replay.lean#L205) · [exact_certificate](proofs/Replay.lean#L290)<br>
+[access_iff](proofs/Replay.lean#L312)
+
+#### §2 · Theorem 1
+
+The exact worst-case bound counts distinct new calls, even when a deterministic strategy adapts to earlier answers. It covers positive integer prices and identical starts. The proof uses classical choice and gives no implementation runtime.
+
+[unchanged](proofs/ReplayAdaptive.lean#L38) · [minimax](proofs/ReplayAdaptive.lean#L198)<br>
+[minimax_iff](proofs/ReplayAdaptive.lean#L224) · [identical_exact](proofs/ReplayAdaptive.lean#L246)<br>
+[additive_minimax](proofs/ReplayAdaptive.lean#L269)
 
 ### Robust selection proofs
 
@@ -179,21 +208,3 @@ The heap algorithm returns an optimal selection and a worst-case perturbation. T
 [heap_selection](proofs/SweepResult.lean#L122) · [heap_bounds](proofs/SweepResult.lean#L133)
 
 Lean uses noncomputable definitions over the reals. It bounds the operation counts and the formulas `Budget.work` and `Budget.space`. The model assumes constant-time exact arithmetic, comparisons and indexing. It excludes the full proof log, bit costs and Python runtime.
-
-### Investigation replay proofs
-
-#### §§1–2 · Comparison graph
-
-The graph determines which masks are connected, how to recover a measured witness and which calls a single completion can force.
-
-[neighbor](proofs/Replay.lean#L100) · [connected](proofs/Replay.lean#L141)<br>
-[upper_bound](proofs/Replay.lean#L205) · [exact_certificate](proofs/Replay.lean#L290)<br>
-[access_iff](proofs/Replay.lean#L312)
-
-#### §2 · Theorem 1
-
-The exact worst-case bound counts distinct new calls, even when a deterministic strategy adapts to earlier answers. It covers positive integer prices and identical starts. The proof uses classical choice and gives no implementation runtime.
-
-[unchanged](proofs/ReplayAdaptive.lean#L38) · [minimax](proofs/ReplayAdaptive.lean#L198)<br>
-[minimax_iff](proofs/ReplayAdaptive.lean#L224) · [identical_exact](proofs/ReplayAdaptive.lean#L246)<br>
-[additive_minimax](proofs/ReplayAdaptive.lean#L269)

@@ -1,5 +1,6 @@
 import Lean
 import Alias
+import HopGrants
 import Sweep
 import Replay
 import Completeness

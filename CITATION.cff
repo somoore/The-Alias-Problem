@@ -22,21 +22,12 @@ keywords:
   - query-complexity
 references:
   - type: unpublished
-    title: "Robust Selection Under Reciprocal Cardinality Budgets"
+    title: "The Alias Problem. Identifying the caller and grants behind one request"
     authors:
       - family-names: Moore
         given-names: Scott
     year: 2026
-    version: "0.1.4"
-    notes: "Working paper awaiting peer review"
-    url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf"
-  - type: unpublished
-    title: "The Alias Problem. AI agent identity under delegated authority"
-    authors:
-      - family-names: Moore
-        given-names: Scott
-    year: 2026
-    version: "0.2.2"
+    version: "0.3.0"
     notes: "Working paper awaiting peer review"
     url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf"
   - type: unpublished
@@ -45,6 +36,15 @@ references:
       - family-names: Moore
         given-names: Scott
     year: 2026
-    version: "0.1.2"
+    version: "0.1.3"
     notes: "Working paper awaiting peer review"
     url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf"
+  - type: unpublished
+    title: "Robust Selection Under Reciprocal Cardinality Budgets"
+    authors:
+      - family-names: Moore
+        given-names: Scott
+    year: 2026
+    version: "0.1.4"
+    notes: "Working paper awaiting peer review"
+    url: "https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/selection.pdf"

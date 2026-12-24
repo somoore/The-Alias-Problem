@@ -1,20 +1,20 @@
 # The Alias Problem
 
-*AI agent identity under delegated authority*
+*Identifying the caller and grants behind one request*
 
 **Scott Moore** · Security researcher<br>
-Version 0.2.2 · 23 December 2026<br>
+Version 0.3.0 · 23 December 2026<br>
 Working paper awaiting peer review
 
-[PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/paper.pdf) · [LaTeX](paper.tex) · [Proof index](../RESEARCH.md#agent-identity-proofs)
+[PDF](paper.pdf) · [LaTeX](paper.tex) · [Proof index](../RESEARCH.md#agent-identity-proofs)
 
-The audit log says I read a file. Two agents were using my account. Which one sent the request, and which grant did it use?
+A service can log a file read under my account even when the gateway knows which of my agents sent the request.
 
 ## Abstract
 
-A trusted broker issues a receipt before it knows which audit report will survive. In my three-agent example, every report names two possible callers. The conflicts between broker inputs form a triangle, so the smallest receipt alphabet has three symbols.
+I study what a gateway must record before it knows which audit report will survive. With three agents, each report can name two possible callers while the receipt still needs three symbols. I use zero-error coding to derive a parity test and a Lean checker for one-bit receipts.
 
-I use zero-error coding to test when one bit suffices. If each roster has a report compatible with either slot, the test reduces to parity constraints on roster order. Given a table of report patterns, my Lean solver constructs a one-bit rule or determines that none exists.
+In a local Model Context Protocol (MCP) experiment, reversing the callers left the same service log. For a fixed delegation path, I also characterize which records distinguish the grants used along it.
 
 **Keywords** · Agent identity, zero-error coding, side information, graph coloring
 
@@ -206,35 +206,103 @@ This is an application of Theorem 2 with a different target. In a system that co
 
 ### What to record
 
-For each tool call, retain the request ID and an authenticated binding to the dispatching instance. If the grant matters, bind the selected grant at the authorization decision. Reconstructing the current permissions later can lose that choice.
+Bind the dispatching instance to the session and request ID in an authenticated record. If the grant matters, record the choice at the authorization decision. Reconstructing the current permissions later can lose that choice.
 
 **Lean** · `hidden_grant`
 
-## 06 · Verification and prior work
+## 06 · Threat model and instance lifetime
 
-A language model can rank likely callers. If two callers leave identical logs, the logs alone cannot guarantee a correct answer.
+I want to identify the running instance that sent one request. The local gateway acts as the broker. A shared account can hide the caller from a service even when the gateway knows which worker sent the request. How the gateway first establishes that identity is a separate problem.
 
-### Testing one model
+### Where the identity comes from
 
-I ask an SMT solver whether two callers can leave the same record. A satisfying assignment shows an ambiguity. An unsatisfiable result rules it out within that model.
+In the experiment, one instance is one worker process for the lifetime of a private channel assigned by its launcher. The launcher records which worker owns each channel. A model name, role or account can outlive many such processes.
 
-Run `z3 experiments/identity.smt2` from the [repository root](https://github.com/somoore/The-Alias-Problem).
+A child process, a new sub-agent and a restored copy each need a fresh binding if investigators must distinguish them. A paused process may retain its identity while it retains exclusive control of its channel. A fork that inherits the same channel breaks that assumption.
 
-A shared roster admits a collision (`sat`). Adding the slot rules it out (`unsat`). Drift restores it (`sat`). The triangle in Section 2 admits no binary coloring (`unsat`).
+### What can go wrong
 
-Run `make verify` to check the bit bounds, the hidden grant example and the binary solver. Lean starts with typed rows. Parsing and runtime are outside these proofs.
+A worker can lie about its name in a tool argument. The gateway uses the channel owner instead. If another worker can write on that channel, or if the gateway records the wrong owner, the receipt can point to the wrong instance. A compromised worker can also act without the consent of the person who authorized it.
+
+I assume a trusted launcher and gateway, an accurate service record and a fresh receipt bound to the correct request. The report may vary within the specified model. Forged receipts, replay across sessions and loss of the receipt itself require additional safeguards.
+
+**Limit.** If two different callers look identical to the gateway and can leave the same report, Theorem 2 gives a loop. More bits from that gateway cannot help. The system needs an observation that distinguishes them before their requests merge.
+
+## 07 · A shared MCP client
+
+I ran three workers under one operating system account. Each sent the same file read over its own pipe to a gateway. The gateway used one Model Context Protocol (MCP) client per session to call a local service over standard input and output [7]. The service wrote the fixed label `shared-demo`. No credential exchange took place.
+
+### What I observed
+
+I used the ordered pairs (1, 2), (2, 3) and (3, 1). For each pair I ran two fresh sessions with the workers calling in opposite orders. The first pair produced these records. The worker order comes from the test driver and is hidden from the service.
+
+| Trial | Callers | IDs |
+| --- | --- | --- |
+| A | 1, 2 | 2, 3 |
+| B | 2, 1 | 2, 3 |
+
+In both trials, the service recorded two reads of `note.txt`.
+
+The service rows and parsed `tools/call` requests matched across all six sessions. For request 2, the caller could be any of three workers. The launcher schedule supplied the answers for comparison. Timing and process metadata were excluded.
+
+Within each session I joined receipts to reads by request ID. Both the worker ID alone and the original ordered pair plus a slot bit recovered all 12 callers. The join rejected missing and duplicate receipts. Without session boundaries, swapping the receipts from B into A reversed both answers without a warning.
+
+### What I modeled
+
+If worker 2 calls first from slot zero of (2, 3) and a later lookup returns (1, 2), the same slot now points to worker 1. The roster belongs to the gateway. MCP supplies no such lookup in this experiment.
+
+For each first read I let the investigator keep the original pair. Eight of 64 possible one-bit rules worked. I then allowed a caller in slot zero to appear in either pair containing it. The six slot-zero rows gave the triangle in Section 2. No bit worked on those rows or on the nine-row union. Three symbols sufficed.
+
+Run [`make case-study`](../experiments/mcp/README.md) with the Python MCP SDK 1.29.0 and Lean 4.37.1. Roster changes are hypothetical. These trials give no estimate of how often this occurs in practice.
+
+## 08 · Which grant records suffice?
+
+Suppose a person authorizes an agent to delegate a file read to a worker. The agent can use a support grant or a scheduled-job grant. Both choices produce the same actor list and file read.
+
+The first grant allows delegation of the read in both histories. Only the second grant varies.
+
+| History | Grant used | Bits |
+| --- | --- | --- |
+| $`h`$ | Support | 0, 0 |
+| $`k`$ | Scheduled | 0, 1 |
+
+Here the first bit is constant. Among these two fields, keeping the second is necessary and sufficient. No function of the three actor names can recover it.
+
+### A criterion for any fixed number of hops
+
+Each history has an ordered actor list $`A(h)`$, one selected grant per hop in a vector $`G(h)`$ and a record $`m_i(h)`$ at each hop $`i`$. The reviewer knows the actor list, a feasible report and the indexed records for a fixed set $`S`$ of hops. I assume the records are trusted and bound to this request.
+
+Consider every pair of histories with identical actors, a common feasible report and different grant vectors. For each pair, let $`D(h,k)`$ be the set of hops $`i`$ where $`m_i(h)\ne m_i(k)`$.
+
+**Proposition.** The retained records identify the grant vector exactly when $`S\cap D(h,k)\ne\varnothing`$ for every such pair.
+
+If a pair escapes this test, its retained records agree, so the reviewer cannot tell the grant vectors apart. Conversely, any ambiguity gives such a pair. This proves both directions.
+
+If each hop identifies its own grant, keeping all of them suffices. One record may also reveal a choice made elsewhere. The criterion tests uniqueness. It leaves the validity of the grants and any limits on redelegation to the policy system.
+
+**Lean** · `hidden_hop`, `compose`, `selected_iff`, `actors_alone_fail`, `keep_second_iff`, `second_bit_suffices`
+
+## 09 · What the evidence establishes
 
 ### Related work
 
-The graph and parity tests come from zero-error coding [1,5] and signed graphs [2]. With one history per caller, drift gives the classical one-way list problem [6]. Every two callers can share a report.
+Witsenhausen [1] and work on computing with side information [5,8] supply the coloring argument. Theorem 1 uses its complete-graph case and the list problem [6]. Theorem 2 allows the issuer to see less than the history, so conflicts may include loops. The parity test uses signed graph balance [2].
 
-Mishra and Sharad [3] study missing delegation records. Geradts [4] separates an executor from an origin.
+Etalle et al. [9] study the traces compatible with a log. Geradts [4] defines possible origins using observational equivalence. I use the same uniqueness principle. Here one history can produce several reports. Sharing a possible report need not be transitive. A receipt must work before the report is known.
 
-## Conclusion
+Chan et al. [10] discuss instance identifiers. South et al. [11] propose authenticated delegation. Mishra and Sharad [3] already bind actions to delegation at execution time. Pan and Wang [12] examine which read supplied a reply under sharing and caching. My experiment isolates the caller of a serial request.
 
-A list of two names tells me how many callers fit the log. It does not tell me whether a slot bit will identify the caller. That depends on what the broker and reviewer both know. If the broker never sees which grant was used, I need a record from the point where the grant was chosen.
+NIST [13] and the OAuth working group [14] address agent identity and authorization. RFC 8693 [15] treats prior actors in nested `act` claims as informational for access control. An individual draft explores actor chains [16]. Section 8 tests whether the retained fields distinguish selected grants. It does not evaluate a protocol.
 
-## References
+Accountability research also considers blame and fault detection [17,18]. Identifying the caller alone settles neither issue.
+
+### Testing one model
+
+Run `z3 experiments/identity.smt2`. A roster alone permits a collision. The slot excludes it under shared order. Drift permits it again. The triangle has no binary coloring. Run `make verify` for the Lean results. The proofs start at typed inputs and exclude the parser, SDK and transport.
+
+**Conclusion.** A slot bit works when the reviewer retains the dispatch order. A later roster can leave just two names and still defeat every one-bit rule. Grant attribution requires evidence that separates the actual choices.
+
+## 10 · References
 
 **[1]** H. S. Witsenhausen (1976). [The zero-error side information problem and chromatic numbers (Corresp.)](https://ieeexplore.ieee.org/document/1055607/). IEEE Trans. Information Theory 22(5), 592–593.
 
@@ -247,3 +315,27 @@ A list of two names tells me how many callers fit the log. It does not tell me w
 **[5]** N. Charpenay, M. Le Treust and A. Roumy (2024). [Side Information Design in Zero-Error Coding for Computing](https://doi.org/10.3390/e26040338). Entropy 26(4), 338.
 
 **[6]** J. Briët et al. (2015). [Round Elimination in Exact Communication Complexity](https://doi.org/10.4230/LIPIcs.TQC.2015.206). TQC, 206–225.
+
+**[7]** MCP contributors (2025). [Model Context Protocol. Base protocol and request IDs](https://modelcontextprotocol.io/specification/2025-11-25/basic). Specification of 25 November. [Transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+
+**[8]** V. Doshi, D. Shah, M. Médard and M. Effros (2010). [Functional Compression Through Graph Coloring](https://www.mit.edu/~medard/2010papers/funccomp.pdf). IEEE Transactions on Information Theory.
+
+**[9]** S. Etalle, F. Massacci and A. Yautsiukhin (2007). [The Meaning of Logs](https://ris.utwente.nl/ws/files/5104016/Ettalle07meaning.pdf).
+
+**[10]** A. Chan et al. (2024). [IDs for AI Systems](https://arxiv.org/abs/2406.12137). arXiv 2406.12137.
+
+**[11]** T. South et al. (2025). [Position: AI Agents Need Authenticated Delegation](https://proceedings.mlr.press/v267/south25a.html). ICML, PMLR 267, 82211–82231.
+
+**[12]** J. Pan and W. Wang (2026). [Which Read Supplied That Reply? Auditing Shared and Cached MCP Work](https://arxiv.org/abs/2612.04590). Preprint, arXiv 2612.04590.
+
+**[13]** NIST NCCoE (2026). [Accelerating the Adoption of Software and Artificial Intelligence Agent Identity and Authorization](https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd). Concept paper, 5 February.
+
+**[14]** IETF (2026). [Web Authorization Protocol (OAuth)](https://datatracker.ietf.org/wg/oauth/charter/). Working group charter.
+
+**[15]** B. Campbell et al. (2020). [OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1). RFC 8693, Section 4.1.
+
+**[16]** A. Prasad et al. (2026). [OAuth Actor Chain: Protocol and Interoperability](https://datatracker.ietf.org/doc/html/draft-mw-oauth-actor-chain-03). Individual Internet-Draft, revision 03.
+
+**[17]** R. Küsters, T. Truderung and A. Vogt (2010). [Accountability: Definition and Relationship to Verifiability](https://publ.sec.uni-stuttgart.de/KuestersTruderungVogt-CCS-2010.pdf). ACM CCS.
+
+**[18]** A. Haeberlen, P. Kuznetsov and P. Druschel (2007). [PeerReview: Practical Accountability for Distributed Systems](https://haeberlen.cis.upenn.edu/papers/peerreview-sosp2007.pdf). ACM SOSP.

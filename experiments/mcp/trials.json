@@ -1,0 +1,332 @@
+[
+  {
+    "events": [
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 2,
+        "resource": "note.txt",
+        "tool": "read_note"
+      },
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 3,
+        "resource": "note.txt",
+        "tool": "read_note"
+      }
+    ],
+    "receipts": [
+      {
+        "instance": 1,
+        "request_id": 2,
+        "slot": 0
+      },
+      {
+        "instance": 2,
+        "request_id": 3,
+        "slot": 1
+      }
+    ],
+    "requests": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      }
+    ],
+    "roster": 11
+  },
+  {
+    "events": [
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 2,
+        "resource": "note.txt",
+        "tool": "read_note"
+      },
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 3,
+        "resource": "note.txt",
+        "tool": "read_note"
+      }
+    ],
+    "receipts": [
+      {
+        "instance": 2,
+        "request_id": 2,
+        "slot": 1
+      },
+      {
+        "instance": 1,
+        "request_id": 3,
+        "slot": 0
+      }
+    ],
+    "requests": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      }
+    ],
+    "roster": 11
+  },
+  {
+    "events": [
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 2,
+        "resource": "note.txt",
+        "tool": "read_note"
+      },
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 3,
+        "resource": "note.txt",
+        "tool": "read_note"
+      }
+    ],
+    "receipts": [
+      {
+        "instance": 2,
+        "request_id": 2,
+        "slot": 0
+      },
+      {
+        "instance": 3,
+        "request_id": 3,
+        "slot": 1
+      }
+    ],
+    "requests": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      }
+    ],
+    "roster": 12
+  },
+  {
+    "events": [
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 2,
+        "resource": "note.txt",
+        "tool": "read_note"
+      },
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 3,
+        "resource": "note.txt",
+        "tool": "read_note"
+      }
+    ],
+    "receipts": [
+      {
+        "instance": 3,
+        "request_id": 2,
+        "slot": 1
+      },
+      {
+        "instance": 2,
+        "request_id": 3,
+        "slot": 0
+      }
+    ],
+    "requests": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      }
+    ],
+    "roster": 12
+  },
+  {
+    "events": [
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 2,
+        "resource": "note.txt",
+        "tool": "read_note"
+      },
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 3,
+        "resource": "note.txt",
+        "tool": "read_note"
+      }
+    ],
+    "receipts": [
+      {
+        "instance": 3,
+        "request_id": 2,
+        "slot": 0
+      },
+      {
+        "instance": 1,
+        "request_id": 3,
+        "slot": 1
+      }
+    ],
+    "requests": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      }
+    ],
+    "roster": 13
+  },
+  {
+    "events": [
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 2,
+        "resource": "note.txt",
+        "tool": "read_note"
+      },
+      {
+        "account": "shared-demo",
+        "outcome": "read",
+        "request_id": 3,
+        "resource": "note.txt",
+        "tool": "read_note"
+      }
+    ],
+    "receipts": [
+      {
+        "instance": 1,
+        "request_id": 2,
+        "slot": 1
+      },
+      {
+        "instance": 3,
+        "request_id": 3,
+        "slot": 0
+      }
+    ],
+    "requests": [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      },
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "resource": "note.txt"
+          },
+          "name": "read_note"
+        }
+      }
+    ],
+    "roster": 13
+  }
+]

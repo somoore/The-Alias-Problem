@@ -3,10 +3,10 @@
 *Shared evidence losses and reusable observations*
 
 **Scott Moore** · Security researcher<br>
-Version 0.1.2 · 23 December 2026<br>
+Version 0.1.3 · 23 December 2026<br>
 Working paper awaiting peer review
 
-[PDF](https://raw.githubusercontent.com/somoore/The-Alias-Problem/main/paper/replay.pdf) · [LaTeX](replay.tex) · [Proof index](../RESEARCH.md#investigation-replay-proofs)
+[PDF](replay.pdf) · [LaTeX](replay.tex) · [Proof index](../RESEARCH.md#investigation-replay-proofs)
 
 I replay the same incident with different records missing. I want the cheapest further loss that makes the answers disagree, using the same removal in every replay.
 
@@ -40,6 +40,8 @@ The two unknown masks involving $`c`$ can be skipped. Without reading $`\{b\}`$,
 Stability says nothing about accuracy. A pipeline can name the same wrong agent every time.
 
 ## 01 · The comparison graph
+
+For a fixed request, remove the specified records and rerun a join on session and request ID. Return the unique worker ID or abstain. A fresh model judgment that can change on identical inputs falls outside this analysis.
 
 Freeze the incident, pipeline, configuration, clock and randomness. For a finite set $`D`$ of evidence domains let $`f:2^D\to\Sigma`$ be any deterministic answer after the indicated losses, with $`|\Sigma|\ge2`$. Abstention counts as an answer.
 

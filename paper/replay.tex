@@ -13,7 +13,7 @@
 \hypersetup{colorlinks=true,urlcolor=lagoon,linkcolor=lagoon,pdftitle={Exact Query Complexity of Investigation Replay. Shared evidence losses and reusable observations},pdfauthor={Scott Moore},pdfsubject={Shared evidence losses and reusable observations}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\bfseries\small\color{ink}INVESTIGATION REPLAY}
-\fancyhead[R]{\sffamily\small\color{muted}QUERY COMPLEXITY\quad / \quad 0.1.2}
+\fancyhead[R]{\sffamily\small\color{muted}QUERY COMPLEXITY\quad / \quad 0.1.3}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .6pt\hfill}}
 \fancyfoot[L]{\sffamily\small\color{muted}Scott Moore\quad / \quad Working paper\quad / \quad 23 December 2026}
 \fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage}
@@ -71,6 +71,8 @@ The two unknown masks involving $c$ can be skipped. Without reading $\{b\}$, bot
 \sm{Stability says nothing about accuracy. A pipeline can name the same wrong agent every time.}
 
 \sect{01}{The comparison graph}{MODEL}
+
+For a fixed request, remove the specified records and rerun a join on session and request ID. Return the unique worker ID or abstain. A fresh model judgment that can change on identical inputs falls outside this analysis.
 
 Freeze the incident, pipeline, configuration, clock and randomness. For a finite set $D$ of evidence domains let $f:2^D\to\Sigma$ be any deterministic answer after the indicated losses, with $|\Sigma|\ge2$. Abstention counts as an answer. I count distinct new masks with a reply and exclude failed attempts. Assign positive integer prices and write $c(Z)$ for their sum over $Z$.
 

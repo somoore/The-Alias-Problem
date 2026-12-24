@@ -16,6 +16,6 @@ rev = "v4.37.1"
 [[lean_lib]]
 name = "AliasProblem"
 srcDir = "proofs"
-roots = ["Alias", "Anchor", "Bridge", "Completeness", "Continuous", "Dyadic", "DyadicBounds", "DyadicComplete", "DyadicDecision", "DyadicTime", "Encoding", "Fractions", "Membership", "Model", "NearInput", "NearProof", "Optimum", "Prefix", "Receipt", "ReductionTime", "Replay", "ReplayAdaptive", "Sweep", "SweepCost", "SweepDrive", "SweepEvents", "SweepHeap", "SweepOptimal", "SweepPlan", "SweepQueue", "SweepRefresh", "SweepRepair", "SweepResult", "SweepSchedule", "SweepTop", "Transform", "Widths"]
+roots = ["Alias", "Anchor", "Bridge", "Completeness", "Continuous", "Dyadic", "DyadicBounds", "DyadicComplete", "DyadicDecision", "DyadicTime", "Encoding", "Fractions", "HopGrants", "Membership", "Model", "NearInput", "NearProof", "Optimum", "Prefix", "Receipt", "ReductionTime", "Replay", "ReplayAdaptive", "Sweep", "SweepCost", "SweepDrive", "SweepEvents", "SweepHeap", "SweepOptimal", "SweepPlan", "SweepQueue", "SweepRefresh", "SweepRepair", "SweepResult", "SweepSchedule", "SweepTop", "Transform", "Widths"]
 allowNonModules = true
 leanOptions = {warningAsError = true}
