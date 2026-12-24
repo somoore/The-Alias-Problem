@@ -2,48 +2,57 @@
   <img src="assets/banner.webp" width="640" alt="The Alias Problem">
 </p>
 
-## Which agent read the file?
+## Agent identity and delegated authority
 
-The audit log says I did. Two agents were using my account.
+Agent identity distinguishes one running instance of an AI agent from another, even when they share the same model, credentials or permissions.
 
-They shared a model, a role and a credential. Either could have left that entry. Which running instance do I stop? Which grant do I revoke?
+This presents a challenge for security researchers and incident responders. When multiple agents operate on behalf of a person, an audit log may identify the account responsible for an action while leaving the actual caller, the authority it exercised and the extent of its activity unresolved.
 
-A language model can rank guesses. An SMT solver can show that both callers fit. I want to know **what evidence would tell them apart**.
+My research explores how mathematics and formal verification can help establish these relationships. I study when existing evidence is sufficient to identify an agent, when attribution is impossible and what additional evidence would make it possible.
 
-### Minimum receipt size
+The techniques presented here are deterministic and require no language model inference.
 
-I call the gateway that routes tool calls the *broker*. I trust it to know which instance called. The *receipt* is a few extra bits it binds to the request at dispatch.
+The broader goal is to develop formally verifiable methods for tracing delegated authority from a person to an agent and ultimately to the resources it accesses or changes.
 
-Any two of $`n\ge 2`$ agents can be on the roster, in either order. Either can call. The broker writes the receipt before it knows which log I’ll see.
+## Identifying the caller
+
+In [The Alias Problem](paper/paper.md), I start with one request. For each possible history $`h`$, let $`E(h)`$ be the surviving evidence and $`A(h)`$ the caller.
+
+[Attribution is unique](proofs/Alias.lean#L11) if every pair of allowed histories satisfies
+
+```math
+E(h)=E(k)\Rightarrow A(h)=A(k)
+```
+
+Two histories with identical evidence and different callers are *aliases*. Finding one such pair tells me where a logging scheme can fail.
+
+### What to record
+
+I study how much extra information would separate those histories. I assume a trusted gateway knows the caller and can bind a short receipt to the request at dispatch.
+
+The gateway’s list can contain any two of $`n\ge 2`$ agents in either order. Either agent can call. The [minimum number of bits](paper/paper.md#theorem-1) in a fixed-length receipt depends on what the investigator sees later.
 
 ```math
 b_{\mathrm{shared}}=1,\quad b_{\mathrm{drift}}=\lceil\log_2 n\rceil
 ```
 
-**Shared.** I see the same ordered pair as the gateway. One bit tells me the caller’s slot, first or second.
+**Shared.** Both sides see the same ordered pair. One bit tells the investigator whether the first or second agent called.
 
-**Drift.** The roster is rebuilt later. My log can show any pair containing the caller. Pick any two callers. The same report could follow either call, so their receipts must differ. For 1,024 agents I need ten bits.
+**Unrestricted drift.** The log can show any pair containing the caller. Each agent needs a distinct code. With 1,024 agents, that takes ten bits, even though the log still names just two.
 
-My log shows **Ash, Bea**. The receipt says **first**. That means Ash if the gateway saw (Ash, Bea) and Bea if it saw (Bea, Cy).
+### Identifying the grant
 
-**I see the same two names either way.** How much I need to record depends on what the gateway and I still know in common.
+Suppose I give an agent access to a file for a support case. A scheduled job gives it the same access. Knowing which agent read the file still leaves two possible grants.
 
-### [What to record](paper/paper.md#what-to-record)
+If both choices look identical to the gateway and leave the same log, [a longer receipt cannot help](paper/paper.md#05--identifying-the-grant).
 
-- **At dispatch**, bind the caller to the request ID. Save the ordered pair with the slot bit, or use a stable instance ID.
+I’d record the grant where it’s chosen and bind it to the request ID. That gives me a way to link the grant to the service’s record of what was read or changed.
 
-- **For delegated access**, record the grant where it’s chosen. Ash can read the file under a support grant or a scheduled job’s grant. If both look identical to the gateway and leave the same log, no receipt it writes can distinguish them.
+## Check the results
 
-The [worst-case bound](paper/paper.md#what-is-measured) covers one fixed-length receipt per request. It excludes the roster, authentication, integrity and delivery.
+The [Lean checker](proofs/Alias.lean) uses [graph coloring](paper/paper.md#related-work) to find a one-bit receipt rule or prove none exists for the supplied model.
 
-### Check a logging scheme
-
-Run `lean --run proofs/Alias.lean` from the repository root. This needs Lean 4.37.1 alone.
-
-In the last example, report 11 names Ash and Bea (agents 1 and 2). The checker tests the slot bit, then asks whether any one-bit rule works.
-
-> Slot bit fails. Agents 1 and 2 can both yield [11] with symbol 0.<br>
-> No one-bit function of roster and slot works.
+Run `lean --run proofs/Alias.lean` with Lean 4.37.1 to try the [three-agent example](paper/paper.md#02--the-three-agent-obstruction).
 
 <details>
 <summary>Try your own model</summary>
@@ -65,17 +74,14 @@ For the [separate SMT example](paper/paper.md#testing-one-model), run `z3 experi
 
 </details>
 
-## Working papers
+Run [`make verify`](RESEARCH.md#reproduction) to check the proofs and reproduce the experiments for all three papers.
 
-[Agent identity](paper/paper.md) covers what to log. [Investigation replay](paper/replay.md) covers which checks to rerun when evidence is missing.
+### Other working papers
 
-[Robust selection](paper/selection.md) looks at two separate questions Lhomme et al. left open about choosing items before their costs change.
+- [Investigation Replay](paper/replay.md) studies how missing records can change an investigation’s conclusions and how many checks it takes to detect a disagreement.
+- [Robust Selection](paper/selection.md) addresses two separate questions in combinatorial optimization left open by Lhomme et al.
 
-## Verification
-
-Run [`make verify`](RESEARCH.md#reproduction) to check the Lean proofs and reproduce the experiments.
-
-[Proof index](RESEARCH.md#theorem-to-proof-index) · [Citation](CITATION.cff) · [MIT license](LICENSE)
+[Research contributions](RESEARCH.md) · [Proof index](RESEARCH.md#theorem-to-proof-index) · [Citation](CITATION.cff) · [MIT license](LICENSE)
 
 ---
 
